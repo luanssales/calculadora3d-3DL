@@ -1,0 +1,25 @@
+{
+  "name": "3DL - Calculadora de Precificação FDM",
+  "short_name": "Calculadora 3DL",
+  "description": "Calculadora profissional de custos e precificação para impressão 3D FDM — 3DL Soluções em Impressão 3D.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#181030",
+  "theme_color": "#181030",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

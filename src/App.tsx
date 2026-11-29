@@ -1,0 +1,56 @@
+import React from 'react';
+import { BatchTab } from './components/BatchTab';
+import { BottomNav } from './components/BottomNav';
+import { CustomizationTab } from './components/CustomizationTab';
+import { Header } from './components/Header';
+import { HistoryTab } from './components/HistoryTab';
+import { QuickQuoteTab } from './components/QuickQuoteTab';
+import { QuoteA4Sheet } from './components/QuoteA4Sheet';
+import { QuoteA4Tab } from './components/QuoteA4Tab';
+import { SettingsTab } from './components/SettingsTab';
+import { Toast } from './components/Toast';
+import { AppProvider, useApp } from './context/AppContext';
+
+const AppShell: React.FC = () => {
+  const { state, activeTab } = useApp();
+
+  return (
+    <>
+      {/* Interface principal do aplicativo (100% oculta na impressão A4) */}
+      <div className="no-print min-h-[100dvh] flex flex-col">
+        <Header />
+
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-10">
+          {activeTab === 'quick' && <QuickQuoteTab />}
+          {activeTab === 'batch' && <BatchTab />}
+          {activeTab === 'quote' && <QuoteA4Tab />}
+          {activeTab === 'custom' && <CustomizationTab />}
+          {activeTab === 'settings' && <SettingsTab />}
+          {activeTab === 'history' && <HistoryTab />}
+        </main>
+
+        <BottomNav />
+        <Toast />
+      </div>
+
+      {/* Folha A4 dedicada em escala real para impressão direta (@media print) */}
+      <div className="print-only-sheet" aria-hidden="true">
+        <QuoteA4Sheet
+          draft={state.quoteA4}
+          company={state.company}
+          appTheme={state.appTheme}
+        />
+      </div>
+    </>
+  );
+};
+
+export function App() {
+  return (
+    <AppProvider>
+      <AppShell />
+    </AppProvider>
+  );
+}
+
+export default App;

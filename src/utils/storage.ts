@@ -1,0 +1,174 @@
+import {
+  createDefaultQuoteA4Draft,
+  createDefaultState,
+  DEFAULT_COMPANY,
+  DEFAULT_EQUIPMENTS,
+  DEFAULT_FILAMENTS,
+  DEFAULT_PARAMS,
+  STATE_VERSION,
+  STORAGE_KEY,
+} from '../data/defaults';
+import type { PersistedAppState } from '../types';
+import { createDefaultAppThemeState, DEFAULT_APP_THEME_COLORS } from './appTheme';
+
+export function loadPersistedState(): PersistedAppState {
+  const fallback = createDefaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<PersistedAppState>;
+    return mergeWithDefaults(parsed);
+  } catch {
+    return fallback;
+  }
+}
+
+export function savePersistedState(state: PersistedAppState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
+
+export function mergeWithDefaults(parsed: Partial<PersistedAppState>): PersistedAppState {
+  const fallback = createDefaultState();
+
+  const filaments =
+    Array.isArray(parsed.filaments) && parsed.filaments.length > 0
+      ? parsed.filaments
+      : DEFAULT_FILAMENTS.map((f) => ({ ...f }));
+
+  const equipments =
+    Array.isArray(parsed.equipments) && parsed.equipments.length > 0
+      ? parsed.equipments
+      : DEFAULT_EQUIPMENTS.map((e) => ({ ...e }));
+
+  const params = {
+    ...DEFAULT_PARAMS,
+    ...(parsed.params ?? {}),
+  };
+
+  if (!filaments.some((f) => f.id === params.defaultFilamentId)) {
+    params.defaultFilamentId = filaments[0].id;
+  }
+  if (!equipments.some((e) => e.id === params.defaultEquipmentId)) {
+    params.defaultEquipmentId = equipments[0].id;
+  }
+
+  const company = {
+    ...DEFAULT_COMPANY,
+    ...(parsed.company ?? {}),
+  };
+
+  const defaultAppTheme = createDefaultAppThemeState();
+  const rawTheme = parsed.appTheme;
+  const appTheme = rawTheme
+    ? {
+        activeThemeId:
+          typeof rawTheme.activeThemeId === 'string' && rawTheme.activeThemeId
+            ? rawTheme.activeThemeId
+            : defaultAppTheme.activeThemeId,
+        colors: {
+          ...DEFAULT_APP_THEME_COLORS,
+          ...(rawTheme.colors ?? {}),
+        },
+        savedThemes: Array.isArray(rawTheme.savedThemes)
+          ? rawTheme.savedThemes
+              .filter((t) => t && typeof t.id === 'string' && typeof t.name === 'string')
+              .map((t) => ({
+                id: t.id,
+                name: t.name,
+                colors: {
+                  ...DEFAULT_APP_THEME_COLORS,
+                  ...(t.colors ?? {}),
+                },
+              }))
+          : [],
+      }
+    : defaultAppTheme;
+
+  const nextQuoteSeq =
+    typeof parsed.nextQuoteSeq === 'number' && parsed.nextQuoteSeq >= 1
+      ? Math.floor(parsed.nextQuoteSeq)
+      : 1;
+
+  const defaultDraft = createDefaultQuoteA4Draft(company, nextQuoteSeq);
+  const rawDraft = parsed.quoteA4;
+
+  const quoteA4 = rawDraft
+    ? {
+        ...defaultDraft,
+        ...rawDraft,
+        items: Array.isArray(rawDraft.items)
+          ? rawDraft.items.map((it) => ({
+              id: String(it.id || `a4-${Math.random().toString(36).slice(2, 7)}`),
+              description: typeof it.description === 'string' ? it.description : '',
+              material: typeof it.material === 'string' ? it.material : '',
+              quantity: Math.max(1, Math.floor(Number(it.quantity) || 1)),
+              unitPrice: Math.max(0, Number(it.unitPrice) || 0),
+            }))
+          : [],
+      }
+    : defaultDraft;
+
+  return {
+    version: STATE_VERSION,
+    company,
+    appTheme,
+    params,
+    filaments,
+    equipments,
+    quickItem: {
+      ...fallback.quickItem,
+      ...(parsed.quickItem ?? {}),
+    },
+    quickClientName:
+      typeof parsed.quickClientName === 'string' ? parsed.quickClientName : '',
+    batchItems: Array.isArray(parsed.batchItems) ? parsed.batchItems : [],
+    batchTitle:
+      typeof parsed.batchTitle === 'string' && parsed.batchTitle.trim()
+        ? parsed.batchTitle
+        : fallback.batchTitle,
+    batchClientName:
+      typeof parsed.batchClientName === 'string' ? parsed.batchClientName : '',
+    history: Array.isArray(parsed.history) ? parsed.history : [],
+    quoteA4,
+    nextQuoteSeq,
+  };
+}
+
+export function exportBackupJSON(state: PersistedAppState): void {
+  const payload = {
+    app: 'Calculadora 3DL',
+    exportedAt: new Date().toISOString(),
+    data: state,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `backup-calculadora-3dl-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function parseBackupJSON(rawText: string): PersistedAppState {
+  const parsed = JSON.parse(rawText);
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Arquivo JSON inválido.');
+  }
+  const candidate =
+    parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+
+  if (!candidate.company && !candidate.filaments && !candidate.params) {
+    throw new Error('O JSON não contém dados válidos da Calculadora 3DL.');
+  }
+
+  return mergeWithDefaults(candidate as Partial<PersistedAppState>);
+}
