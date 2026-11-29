@@ -12,6 +12,7 @@ import { useApp } from '../context/AppContext';
 import type { AppThemeColors } from '../types';
 import { resolveA4Theme } from '../utils/a4Theme';
 import { APP_THEME_PRESETS } from '../utils/appTheme';
+import { OtaUpdateCard } from './OtaUpdateCard';
 
 const COLOR_FIELDS: {
   key: keyof Pick<AppThemeColors, 'bgMain' | 'bgCard' | 'primary' | 'accent' | 'textMain'>;
@@ -435,6 +436,9 @@ export const CustomizationTab: React.FC = () => {
           </div>
         </aside>
       </div>
+
+      {/* Atualização do App (OTA Android) */}
+      <OtaUpdateCard />
     </div>
   );
 };

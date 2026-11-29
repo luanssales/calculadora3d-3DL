@@ -17,6 +17,7 @@ import { APPLY_MODE_OPTIONS } from '../data/defaults';
 import type { Equipment, Filament } from '../types';
 import { formatBRL, formatBRLPrecise } from '../utils/format';
 import { getEquipmentDepreciationPerHour, getFilamentCostPerGram } from '../utils/pricing';
+import { OtaUpdateCard } from './OtaUpdateCard';
 
 type SettingsSection = 'params' | 'filaments' | 'equipments' | 'company';
 
@@ -150,7 +151,7 @@ export const SettingsTab: React.FC = () => {
     { id: 'params', label: 'Parâmetros Globais', icon: Sliders },
     { id: 'filaments', label: `Filamentos (${state.filaments.length})`, icon: Disc3 },
     { id: 'equipments', label: `Equipamentos (${state.equipments.length})`, icon: Cpu },
-    { id: 'company', label: '3DL & Backup', icon: Building2 },
+    { id: 'company', label: '3DL, Backup & OTA', icon: Building2 },
   ];
 
   const previewAutoDep =
@@ -650,9 +651,10 @@ export const SettingsTab: React.FC = () => {
         </div>
       )}
 
-      {/* D) DADOS DA EMPRESA & BACKUP JSON */}
+      {/* D) DADOS DA EMPRESA, BACKUP JSON & ATUALIZAÇÃO OTA */}
       {section === 'company' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <section className="lg:col-span-7 card-3dl p-5 sm:p-6 space-y-4">
             <div>
               <h2 className="text-base font-bold text-[var(--text-main)]">
@@ -792,6 +794,9 @@ export const SettingsTab: React.FC = () => {
               )}
             </div>
           </section>
+          </div>
+
+          <OtaUpdateCard />
         </div>
       )}
     </div>

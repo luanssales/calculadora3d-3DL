@@ -31,7 +31,7 @@ jobs:
       - name: Instalar dependencias (npm ci)
         run: npm ci
 
-      - name: Gerar build de producao (dist/)
+      - name: Gerar build de producao (dist/ + public/version.json)
         run: npm run build
 
       - name: Configurar GitHub Pages

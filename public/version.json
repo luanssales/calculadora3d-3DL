@@ -1,0 +1,10 @@
+{
+  "version": "1.0.1",
+  "buildCode": 2,
+  "minNativeBuildCode": 1,
+  "bundleUrl": "https://github.com/luanssales/calculadora3d-3DL/releases/latest/download/calculadora-3dl-ota.zip",
+  "sha256": "a63806007dd537f802a158c73b2f41d0e07597f8c50c58a587c9c1ebd9defafe",
+  "sizeBytes": 1124602,
+  "publishedAt": "2026-11-29T22:56:44.775Z",
+  "notes": "Atualizacao automatica - 29/11/2026 19:55"
+}

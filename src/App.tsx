@@ -4,12 +4,14 @@ import { BottomNav } from './components/BottomNav';
 import { CustomizationTab } from './components/CustomizationTab';
 import { Header } from './components/Header';
 import { HistoryTab } from './components/HistoryTab';
+import { OtaBanner } from './components/OtaBanner';
 import { QuickQuoteTab } from './components/QuickQuoteTab';
 import { QuoteA4Sheet } from './components/QuoteA4Sheet';
 import { QuoteA4Tab } from './components/QuoteA4Tab';
 import { SettingsTab } from './components/SettingsTab';
 import { Toast } from './components/Toast';
 import { AppProvider, useApp } from './context/AppContext';
+import { OtaProvider } from './context/OtaContext';
 
 const AppShell: React.FC = () => {
   const { state, activeTab } = useApp();
@@ -19,6 +21,7 @@ const AppShell: React.FC = () => {
       {/* Interface principal do aplicativo (100% oculta na impressão A4) */}
       <div className="no-print min-h-[100dvh] flex flex-col">
         <Header />
+        <OtaBanner />
 
         <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-10">
           {activeTab === 'quick' && <QuickQuoteTab />}
@@ -48,7 +51,9 @@ const AppShell: React.FC = () => {
 export function App() {
   return (
     <AppProvider>
-      <AppShell />
+      <OtaProvider>
+        <AppShell />
+      </OtaProvider>
     </AppProvider>
   );
 }
