@@ -17,6 +17,9 @@ const releaseDir = path.join(rootDir, 'release');
 const DEFAULT_RELEASE_BUNDLE_URL =
   'https://github.com/luanssales/calculadora3d-3DL/releases/latest/download/calculadora-3dl-ota.zip';
 
+// Data fixa UTC para garantir ZIP 100% determinístico (mesmo SHA-256 em execuções no GitHub Actions)
+const FIXED_ZIP_DATE = new Date('2026-01-01T00:00:00.000Z');
+
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 }
@@ -88,7 +91,7 @@ function collectDistFiles(dir, baseDir) {
     }
   }
 
-  return results;
+  return results.sort((a, b) => a.relPath.localeCompare(b.relPath));
 }
 
 function main() {
@@ -120,7 +123,9 @@ function main() {
     }
     writeJson(pkgPath, pkg);
     writeJson(otaConfigPath, otaConfig);
-    console.log(`[OTA] Versão incrementada (${bump}): v${previousVersion} -> v${version} (Build ${buildCode})`);
+    console.log(
+      `[OTA] Versão incrementada (${bump}): v${previousVersion} -> v${version} (Build ${buildCode})`
+    );
   } else if (notesOverride) {
     otaConfig.notes = notesOverride;
     writeJson(otaConfigPath, otaConfig);
@@ -146,7 +151,7 @@ function main() {
     process.exit(1);
   }
 
-  // Compacta o conteúdo da pasta dist/ em release/calculadora-3dl-ota.zip
+  // Compacta o conteúdo da pasta dist/ de forma determinística em release/calculadora-3dl-ota.zip
   const files = collectDistFiles(distDir, distDir);
   if (files.length === 0) {
     console.error('[OTA] Nenhum arquivo encontrado em dist/ para empacotar.');
@@ -155,8 +160,13 @@ function main() {
 
   const zip = new AdmZip();
   for (const file of files) {
-    const zipFolder = path.posix.dirname(file.relPath);
-    zip.addLocalFile(file.fullPath, zipFolder === '.' ? '' : zipFolder);
+    const buffer = fs.readFileSync(file.fullPath);
+    zip.addFile(file.relPath, buffer, '', 0o644);
+    const entry = zip.getEntry(file.relPath);
+    if (entry) {
+      entry.header.time = FIXED_ZIP_DATE;
+      entry.header.attr = 0;
+    }
   }
 
   fs.mkdirSync(releaseDir, { recursive: true });

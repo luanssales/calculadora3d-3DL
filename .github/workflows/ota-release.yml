@@ -1,0 +1,74 @@
+name: Publicar Pacote OTA na GitHub Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - public/version.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ota-release
+  cancel-in-progress: false
+
+jobs:
+  publish-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Gerar pacote OTA deterministico (release/calculadora-3dl-ota.zip)
+        run: npm run build:ota
+
+      - name: Ler versao e notas do version.json
+        id: meta
+        run: |
+          VERSION=$(node -e "console.log(require('./dist/version.json').version)")
+          BUILD_CODE=$(node -e "console.log(require('./dist/version.json').buildCode)")
+          SHA256=$(node -e "console.log(require('./dist/version.json').sha256)")
+          NOTES=$(node -e "console.log(require('./dist/version.json').notes || 'Atualização OTA da Calculadora 3DL.')")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_code=$BUILD_CODE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<EOF"
+            echo "$NOTES"
+            echo ""
+            echo "- **Build OTA:** \`$BUILD_CODE\`"
+            echo "- **SHA-256 (\`calculadora-3dl-ota.zip\`):** \`$SHA256\`"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Criar ou atualizar Release mais recente com calculadora-3dl-ota.zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG ja existe — atualizando calculadora-3dl-ota.zip..."
+            gh release upload "$TAG" release/calculadora-3dl-ota.zip --clobber
+            gh release edit "$TAG" --latest --notes "$NOTES"
+          else
+            echo "Criando nova Release $TAG como latest..."
+            gh release create "$TAG" release/calculadora-3dl-ota.zip \
+              --title "Calculadora 3DL v$VERSION" \
+              --notes "$NOTES" \
+              --latest
+          fi

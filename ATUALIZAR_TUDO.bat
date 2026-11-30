@@ -18,16 +18,9 @@ if "%COMMIT_MSG%"=="" (
     set "COMMIT_MSG=Atualizacao automatica - %NOW%"
 )
 
-set "DO_BUMP="
-set /p "DO_BUMP=Incrementar versao para nova OTA no Android? [S/N, Enter = N]: "
-
 echo.
-echo [1/4] Gerando pacote OTA (release\calculadora-3dl-ota.zip + public\version.json)...
-if /I "%DO_BUMP%"=="S" (
-    call npm.cmd run build:ota -- --bump --notes="%COMMIT_MSG%"
-) else (
-    call npm.cmd run build:ota
-)
+echo [1/4] Incrementando versao e gerando pacote OTA (npm run build:ota:bump)...
+call npm.cmd run build:ota:bump -- "--notes=%COMMIT_MSG%"
 if errorlevel 1 (
     echo.
     echo [ERRO] Falha ao gerar o pacote OTA. Processo cancelado.
@@ -97,17 +90,16 @@ if errorlevel 1 (
 
 echo.
 echo ============================================================
-echo   SUCESSO! TUDO ATUALIZADO!
+echo   SUCESSO! TUDO ATUALIZADO E PUBLICACAO AUTOMATICA DISPARADA!
 echo ============================================================
 echo   - Pacote OTA : release\calculadora-3dl-ota.zip
 echo   - Manifesto  : public\version.json (e dist\version.json)
 echo   - Instalador : release\Calculadora-3DL-Setup.exe
 echo   - Portable   : release\Calculadora-3DL-Portable.exe
 echo   - Commit     : %COMMIT_MSG%
-echo   - Site online: https://luanssales.github.io/calculadora3d-3DL/
-echo     (GitHub Pages publica o site + version.json em ~1 minuto)
-echo   - Lembrete OTA: anexe release\calculadora-3dl-ota.zip na
-echo     Release mais recente do GitHub para entrega ao Android!
+echo   - GitHub Pages : https://luanssales.github.io/calculadora3d-3DL/
+echo   - GitHub Action: ota-release.yml publica calculadora-3dl-ota.zip
+echo                    automaticamente na Release mais recente (~1 min)
 echo ============================================================
 echo.
 pause

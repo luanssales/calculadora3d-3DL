@@ -6,8 +6,10 @@ release/
 
 # Builds mobile nativos
 android/app/build/
+android/app/release/
 android/build/
 android/.gradle/
+android/.idea/
 android/local.properties
 ios/
 
