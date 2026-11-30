@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePlan } from '../context/PlanContext';
 import {
   formatBRL,
   formatBRLPrecise,
@@ -26,6 +27,7 @@ import { exportQuotePDF } from '../utils/pdf';
 import { calculateItemPricing } from '../utils/pricing';
 import { buildWhatsAppMessage, copyTextToClipboard } from '../utils/whatsapp';
 import { ItemFormFields } from './ItemFormFields';
+import { FullLockBadge, PlanLockedBox } from './PlanGate';
 import { PriceBar } from './PriceBar';
 
 export const QuickQuoteTab: React.FC = () => {
@@ -41,6 +43,11 @@ export const QuickQuoteTab: React.FC = () => {
     showToast,
   } = useApp();
 
+  const { can, openUpgradeModal } = usePlan();
+  const allowAdvanced = can('advancedPricingRules');
+  const allowQuoteA4 = can('quoteA4WhiteLabel');
+  const allowBatch = can('batchQuotes');
+
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
 
@@ -50,9 +57,10 @@ export const QuickQuoteTab: React.FC = () => {
         state.quickItem,
         state.filaments,
         state.equipments,
-        state.params
+        state.params,
+        { enableAdvancedRules: allowAdvanced }
       ),
-    [state.quickItem, state.filaments, state.equipments, state.params]
+    [state.quickItem, state.filaments, state.equipments, state.params, allowAdvanced]
   );
 
   const isMultiPiece = result.piecesPerPlate > 1;
@@ -73,6 +81,10 @@ export const QuickQuoteTab: React.FC = () => {
   };
 
   const handleExportPdf = async () => {
+    if (!allowQuoteA4) {
+      openUpgradeModal('quoteA4WhiteLabel');
+      return;
+    }
     try {
       setExportingPdf(true);
       await exportQuotePDF({
@@ -229,124 +241,142 @@ export const QuickQuoteTab: React.FC = () => {
           </div>
 
           {/* Divisão do Lucro 50/50 */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="card-3dl-subtle p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
-                <TrendingUp className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-                <span>50% Reinvestimento</span>
-              </div>
-              <p className="text-base font-bold text-[var(--text-main)] num-tabular mt-1">
-                {formatBRL(isMultiPiece ? result.plateReinvestmentFund : result.reinvestmentFund)}
-              </p>
-              {isMultiPiece && (
-                <p className="text-[11px] text-[var(--text-dim)] num-tabular">
-                  {formatBRL(result.reinvestmentFund)}/un.
-                </p>
-              )}
-            </div>
-
-            <div className="card-3dl-subtle p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
-                <PiggyBank className="w-3.5 h-3.5 text-emerald-400" />
-                <span>50% Caixa Reserva</span>
-              </div>
-              <p className="text-base font-bold text-[var(--text-main)] num-tabular mt-1">
-                {formatBRL(isMultiPiece ? result.plateReserveCash : result.reserveCash)}
-              </p>
-              {isMultiPiece && (
-                <p className="text-[11px] text-[var(--text-dim)] num-tabular">
-                  {formatBRL(result.reserveCash)}/un.
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Descontos sobre o PREÇO DE VENDA FINAL */}
-          <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              <Tag className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-              <span>Descontos sobre o Preço Final</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div
-                className={`p-3 rounded-xl border ${
-                  result.isDiscount15BelowCost
-                    ? 'bg-red-950/50 border-red-500/50'
-                    : 'bg-[var(--bg-card-subtle)] border-[var(--border-subtle)]'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[var(--color-accent-soft)]">
-                    15% OFF
-                  </span>
-                  <span className="text-sm font-bold text-[var(--text-main)] num-tabular">
-                    {formatBRL(result.discount15Price)}
-                  </span>
+          {allowAdvanced ? (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="card-3dl-subtle p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                  <TrendingUp className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                  <span>50% Reinvestimento</span>
                 </div>
-                <div className="flex items-center justify-between mt-1.5 text-xs">
-                  <span className="text-[var(--text-muted)]">Lucro líq.:</span>
-                  <span
-                    className={`font-semibold num-tabular ${
-                      result.isDiscount15BelowCost ? 'text-red-300' : 'text-emerald-300'
-                    }`}
-                  >
-                    {formatBRL(result.discount15Profit)}
-                  </span>
-                </div>
+                <p className="text-base font-bold text-[var(--text-main)] num-tabular mt-1">
+                  {formatBRL(isMultiPiece ? result.plateReinvestmentFund : result.reinvestmentFund)}
+                </p>
                 {isMultiPiece && (
-                  <p className="text-[11px] text-[var(--text-dim)] mt-1 num-tabular">
-                    Mesa: {formatBRL(result.plateDiscount15Price)}
+                  <p className="text-[11px] text-[var(--text-dim)] num-tabular">
+                    {formatBRL(result.reinvestmentFund)}/un.
                   </p>
                 )}
               </div>
 
-              <div
-                className={`p-3 rounded-xl border ${
-                  result.isDiscount30BelowCost
-                    ? 'bg-red-950/70 border-red-500/75 shadow-[0_0_16px_-4px_rgba(239,68,68,0.45)]'
-                    : 'bg-[var(--bg-card-subtle)] border-[var(--border-subtle)]'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`text-xs font-semibold ${
-                      result.isDiscount30BelowCost
-                        ? 'text-red-300'
-                        : 'text-[var(--color-accent-soft)]'
-                    }`}
-                  >
-                    30% OFF
-                  </span>
-                  <span className="text-sm font-bold text-[var(--text-main)] num-tabular">
-                    {formatBRL(result.discount30Price)}
-                  </span>
+              <div className="card-3dl-subtle p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                  <PiggyBank className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>50% Caixa Reserva</span>
                 </div>
-                <div className="flex items-center justify-between mt-1.5 text-xs">
-                  <span className="text-[var(--text-muted)]">Lucro líq.:</span>
-                  <span
-                    className={`font-semibold num-tabular ${
-                      result.isDiscount30BelowCost ? 'text-red-300' : 'text-emerald-300'
-                    }`}
-                  >
-                    {formatBRL(result.discount30Profit)}
-                  </span>
-                </div>
-                {result.isDiscount30BelowCost ? (
-                  <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-red-200 bg-red-600/35 px-2 py-1 rounded-lg">
-                    <AlertTriangle className="w-3.5 h-3.5 text-red-300 shrink-0" />
-                    <span>Abaixo do custo! Prejuízo</span>
-                  </div>
-                ) : (
-                  isMultiPiece && (
-                    <p className="text-[11px] text-[var(--text-dim)] mt-1 num-tabular">
-                      Mesa: {formatBRL(result.plateDiscount30Price)}
-                    </p>
-                  )
+                <p className="text-base font-bold text-[var(--text-main)] num-tabular mt-1">
+                  {formatBRL(isMultiPiece ? result.plateReserveCash : result.reserveCash)}
+                </p>
+                {isMultiPiece && (
+                  <p className="text-[11px] text-[var(--text-dim)] num-tabular">
+                    {formatBRL(result.reserveCash)}/un.
+                  </p>
                 )}
               </div>
             </div>
-          </div>
+          ) : (
+            <PlanLockedBox
+              feature="advancedPricingRules"
+              title="Divisão 50/50 do Lucro Líquido"
+              description="Separe automaticamente Fundo de Reinvestimento e Caixa Reserva na Versão Full."
+            />
+          )}
+
+          {/* Descontos sobre o PREÇO DE VENDA FINAL */}
+          {allowAdvanced ? (
+            <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <Tag className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                <span>Descontos sobre o Preço Final</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div
+                  className={`p-3 rounded-xl border ${
+                    result.isDiscount15BelowCost
+                      ? 'bg-red-950/50 border-red-500/50'
+                      : 'bg-[var(--bg-card-subtle)] border-[var(--border-subtle)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[var(--color-accent-soft)]">
+                      15% OFF
+                    </span>
+                    <span className="text-sm font-bold text-[var(--text-main)] num-tabular">
+                      {formatBRL(result.discount15Price)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5 text-xs">
+                    <span className="text-[var(--text-muted)]">Lucro líq.:</span>
+                    <span
+                      className={`font-semibold num-tabular ${
+                        result.isDiscount15BelowCost ? 'text-red-300' : 'text-emerald-300'
+                      }`}
+                    >
+                      {formatBRL(result.discount15Profit)}
+                    </span>
+                  </div>
+                  {isMultiPiece && (
+                    <p className="text-[11px] text-[var(--text-dim)] mt-1 num-tabular">
+                      Mesa: {formatBRL(result.plateDiscount15Price)}
+                    </p>
+                  )}
+                </div>
+
+                <div
+                  className={`p-3 rounded-xl border ${
+                    result.isDiscount30BelowCost
+                      ? 'bg-red-950/70 border-red-500/75 shadow-[0_0_16px_-4px_rgba(239,68,68,0.45)]'
+                      : 'bg-[var(--bg-card-subtle)] border-[var(--border-subtle)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`text-xs font-semibold ${
+                        result.isDiscount30BelowCost
+                          ? 'text-red-300'
+                          : 'text-[var(--color-accent-soft)]'
+                      }`}
+                    >
+                      30% OFF
+                    </span>
+                    <span className="text-sm font-bold text-[var(--text-main)] num-tabular">
+                      {formatBRL(result.discount30Price)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5 text-xs">
+                    <span className="text-[var(--text-muted)]">Lucro líq.:</span>
+                    <span
+                      className={`font-semibold num-tabular ${
+                        result.isDiscount30BelowCost ? 'text-red-300' : 'text-emerald-300'
+                      }`}
+                    >
+                      {formatBRL(result.discount30Profit)}
+                    </span>
+                  </div>
+                  {result.isDiscount30BelowCost ? (
+                    <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-red-200 bg-red-600/35 px-2 py-1 rounded-lg">
+                      <AlertTriangle className="w-3.5 h-3.5 text-red-300 shrink-0" />
+                      <span>Abaixo do custo! Prejuízo</span>
+                    </div>
+                  ) : (
+                    isMultiPiece && (
+                      <p className="text-[11px] text-[var(--text-dim)] mt-1 num-tabular">
+                        Mesa: {formatBRL(result.plateDiscount30Price)}
+                      </p>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="pt-2 border-t border-[var(--border-subtle)]">
+              <PlanLockedBox
+                feature="advancedPricingRules"
+                title="Descontos Reais (15% e 30% OFF)"
+                description="Simule descontos sobre o preço final com lucro restante e alerta de prejuízo na Versão Full."
+              />
+            </div>
+          )}
 
           {/* Detalhamento Técnico (Acordeão) */}
           <div className="card-3dl-subtle overflow-hidden">
@@ -420,6 +450,7 @@ export const QuickQuoteTab: React.FC = () => {
             >
               <FileText className="w-4 h-4" />
               Gerar Orçamento A4
+              {!allowQuoteA4 && <FullLockBadge />}
             </button>
 
             <button
@@ -439,6 +470,7 @@ export const QuickQuoteTab: React.FC = () => {
             >
               <FileDown className="w-4 h-4 text-[var(--color-accent)]" />
               {exportingPdf ? 'Gerando PDF...' : 'Exportar PDF'}
+              {!allowQuoteA4 && <FullLockBadge />}
             </button>
 
             <button
@@ -457,6 +489,7 @@ export const QuickQuoteTab: React.FC = () => {
             >
               <Layers className="w-4 h-4 text-[var(--color-accent)]" />
               Enviar para Lote
+              {!allowBatch && <FullLockBadge />}
             </button>
           </div>
         </div>

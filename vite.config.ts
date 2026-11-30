@@ -22,11 +22,16 @@ function loadBuildMeta() {
     'https://luanssales.github.io/calculadora3d-3DL'
   ).replace(/\/+$/, '');
 
+  const rawPlan = (process.env.VITE_APP_PLAN || 'dev_open').trim().toLowerCase();
+  const planMode =
+    rawPlan === 'free' || rawPlan === 'full' || rawPlan === 'dev_open' ? rawPlan : 'dev_open';
+
   return {
     version: String(pkg.version || '1.0.0'),
     buildCode: Math.max(1, Math.floor(Number(ota.buildCode) || 1)),
     minNativeBuildCode: Math.max(1, Math.floor(Number(ota.minNativeBuildCode) || 1)),
     manifestUrl: process.env.VITE_OTA_MANIFEST_URL || `${baseUrl}/version.json`,
+    planMode,
   };
 }
 
@@ -40,6 +45,7 @@ export default defineConfig({
     __APP_BUILD_CODE__: JSON.stringify(buildMeta.buildCode),
     __MIN_NATIVE_BUILD_CODE__: JSON.stringify(buildMeta.minNativeBuildCode),
     __OTA_MANIFEST_URL__: JSON.stringify(buildMeta.manifestUrl),
+    __APP_PLAN_MODE__: JSON.stringify(buildMeta.planMode),
   },
   build: {
     outDir: 'dist',

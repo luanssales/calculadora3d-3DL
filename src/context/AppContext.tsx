@@ -33,6 +33,7 @@ import {
   parseBackupJSON,
   savePersistedState,
 } from '../utils/storage';
+import { usePlan } from './PlanContext';
 
 export interface ToastMessage {
   id: number;
@@ -115,19 +116,22 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { can, canAddFilament, canAddEquipment, openUpgradeModal } = usePlan();
   const [state, setState] = useState<PersistedAppState>(() => loadPersistedState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('quick');
   const [quoteA4SubTab, setQuoteA4SubTab] = useState<QuoteA4SubTab>('sheet');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
+  const allowCustomThemes = can('customThemes');
+
   useEffect(() => {
     savePersistedState(state);
   }, [state]);
 
-  // Aplica imediatamente as Variáveis CSS no :root sempre que o tema mudar
+  // Aplica imediatamente as Variáveis CSS no :root (no modo Free, mantém o tema padrão 3DL sem apagar temas salvos)
   useEffect(() => {
-    applyAppThemeToRoot(state.appTheme.colors);
-  }, [state.appTheme.colors]);
+    applyAppThemeToRoot(allowCustomThemes ? state.appTheme.colors : DEFAULT_APP_THEME_COLORS);
+  }, [allowCustomThemes, state.appTheme.colors]);
 
   const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'success') => {
     const id = Date.now();
@@ -154,6 +158,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Customização de Temas
   const selectAppTheme = useCallback(
     (themeId: string) => {
+      if (!can('customThemes')) {
+        openUpgradeModal('customThemes');
+        return;
+      }
       setState((prev) => {
         const preset = APP_THEME_PRESETS.find((p) => p.id === themeId);
         if (preset) {
@@ -188,31 +196,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       showToast('Tema aplicado em todo o aplicativo!');
     },
-    [showToast]
+    [can, openUpgradeModal, showToast]
   );
 
-  const updateAppThemeColors = useCallback((patch: Partial<AppThemeColors>) => {
-    setState((prev) => {
-      const nextColors: AppThemeColors = {
-        ...prev.appTheme.colors,
-        ...patch,
-      };
-      if (nextColors.syncA4WithAppPrimary && patch.primary) {
-        nextColors.a4Accent = patch.primary;
+  const updateAppThemeColors = useCallback(
+    (patch: Partial<AppThemeColors>) => {
+      if (!can('customThemes')) {
+        openUpgradeModal('customThemes');
+        return;
       }
-      return {
-        ...prev,
-        appTheme: {
-          ...prev.appTheme,
-          activeThemeId: 'custom',
-          colors: nextColors,
-        },
-      };
-    });
-  }, []);
+      setState((prev) => {
+        const nextColors: AppThemeColors = {
+          ...prev.appTheme.colors,
+          ...patch,
+        };
+        if (nextColors.syncA4WithAppPrimary && patch.primary) {
+          nextColors.a4Accent = patch.primary;
+        }
+        return {
+          ...prev,
+          appTheme: {
+            ...prev.appTheme,
+            activeThemeId: 'custom',
+            colors: nextColors,
+          },
+        };
+      });
+    },
+    [can, openUpgradeModal]
+  );
 
   const saveCustomAppTheme = useCallback(
     (rawName: string): boolean => {
+      if (!can('customThemes')) {
+        openUpgradeModal('customThemes');
+        return false;
+      }
       const name = rawName.trim();
       if (!name) {
         showToast('Digite um nome para salvar o tema.', 'warning');
@@ -234,7 +253,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       showToast(`Tema "${name}" salvo com sucesso!`);
       return true;
     },
-    [state.appTheme.colors, showToast]
+    [can, openUpgradeModal, state.appTheme.colors, showToast]
   );
 
   const deleteCustomAppTheme = useCallback(
@@ -271,6 +290,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Filamentos CRUD
   const addFilament = useCallback(
     (filament: Omit<Filament, 'id'>) => {
+      if (!canAddFilament(state.filaments.length)) {
+        openUpgradeModal('unlimitedCatalog');
+        showToast('Limite de filamentos da Versão Teste atingido.', 'warning');
+        return;
+      }
       const newFilament: Filament = {
         ...filament,
         id: `fil-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -281,7 +305,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
       showToast(`Filamento "${filament.name}" adicionado.`);
     },
-    [showToast]
+    [canAddFilament, openUpgradeModal, state.filaments.length, showToast]
   );
 
   const updateFilament = useCallback(
@@ -328,6 +352,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Equipamentos CRUD
   const addEquipment = useCallback(
     (equipment: Omit<Equipment, 'id'>) => {
+      if (!canAddEquipment(state.equipments.length)) {
+        openUpgradeModal('unlimitedCatalog');
+        showToast('Limite de impressoras da Versão Teste atingido.', 'warning');
+        return;
+      }
       const newEq: Equipment = {
         ...equipment,
         id: `eq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -338,7 +367,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
       showToast(`Equipamento "${equipment.name}" adicionado.`);
     },
-    [showToast]
+    [canAddEquipment, openUpgradeModal, state.equipments.length, showToast]
   );
 
   const updateEquipment = useCallback(
@@ -412,6 +441,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const sendQuickItemToBatch = useCallback(() => {
+    if (!can('batchQuotes')) {
+      openUpgradeModal('batchQuotes');
+      return;
+    }
     setState((prev) => {
       const cloned: QuoteItemInput = {
         ...prev.quickItem,
@@ -425,7 +458,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     setActiveTab('batch');
     showToast('Peça enviada para o Lote de Produção!');
-  }, [showToast]);
+  }, [can, openUpgradeModal, showToast]);
 
   // Lote / Produção
   const setBatchTitle = useCallback((title: string) => {
@@ -438,6 +471,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addBatchItem = useCallback(
     (item: Omit<QuoteItemInput, 'id'>) => {
+      if (!can('batchQuotes')) {
+        openUpgradeModal('batchQuotes');
+        return;
+      }
       const newItem: QuoteItemInput = {
         ...item,
         id: `batch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -448,7 +485,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
       showToast('Item adicionado ao lote.');
     },
-    [showToast]
+    [can, openUpgradeModal, showToast]
   );
 
   const updateBatchItem = useCallback((id: string, patch: Partial<QuoteItemInput>) => {
@@ -502,6 +539,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Orçamento A4 (sanitizado — nunca leva custos internos ou margem)
   const sendToQuoteA4 = useCallback(
     (items: Omit<QuoteA4Item, 'id'>[], clientName?: string) => {
+      if (!can('quoteA4WhiteLabel')) {
+        openUpgradeModal('quoteA4WhiteLabel');
+        return;
+      }
       if (items.length === 0) {
         showToast('Nenhum item disponível para enviar ao Orçamento A4.', 'warning');
         return;
@@ -534,7 +575,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : `${sanitizedItems.length} itens enviados para o Orçamento A4!`
       );
     },
-    [showToast]
+    [can, openUpgradeModal, showToast]
   );
 
   const updateQuoteA4 = useCallback((patch: Partial<QuoteA4Draft>) => {
@@ -631,6 +672,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast('Adicione pelo menos 1 item antes de salvar.', 'warning');
         return;
       }
+      const enableAdvancedRules = can('advancedPricingRules');
       setState((prev) => {
         const snapshot =
           type === 'quick'
@@ -639,7 +681,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   items[0],
                   prev.filaments,
                   prev.equipments,
-                  prev.params
+                  prev.params,
+                  { enableAdvancedRules }
                 );
                 return {
                   totalRevenue: r.plateFinalPrice,
@@ -655,7 +698,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   items,
                   prev.filaments,
                   prev.equipments,
-                  prev.params
+                  prev.params,
+                  { enableAdvancedRules }
                 );
                 return {
                   totalRevenue: summary.totalRevenue,
@@ -685,7 +729,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       showToast('Orçamento salvo no Histórico!');
     },
-    [showToast]
+    [can, showToast]
   );
 
   const loadQuoteFromHistory = useCallback(
@@ -753,12 +797,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const exportBackup = useCallback(() => {
+    if (!can('jsonBackup')) {
+      openUpgradeModal('jsonBackup');
+      return;
+    }
     exportBackupJSON(state);
     showToast('Backup JSON exportado com sucesso!');
-  }, [state, showToast]);
+  }, [can, openUpgradeModal, state, showToast]);
 
   const importBackup = useCallback(
     (jsonText: string): boolean => {
+      if (!can('jsonBackup')) {
+        openUpgradeModal('jsonBackup');
+        return false;
+      }
       try {
         const restored = parseBackupJSON(jsonText);
         setState(restored);
@@ -770,7 +822,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return false;
       }
     },
-    [showToast]
+    [can, openUpgradeModal, showToast]
   );
 
   const resetAllDefaults = useCallback(() => {

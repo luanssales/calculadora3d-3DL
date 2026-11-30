@@ -2,10 +2,12 @@ import React, { useRef, useState } from 'react';
 import {
   Building2,
   Cpu,
+  Crown,
   Database,
   Disc3,
   Download,
   Edit3,
+  Lock,
   Plus,
   RotateCcw,
   Sliders,
@@ -13,11 +15,13 @@ import {
   Upload,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePlan } from '../context/PlanContext';
 import { APPLY_MODE_OPTIONS } from '../data/defaults';
 import type { Equipment, Filament } from '../types';
 import { formatBRL, formatBRLPrecise } from '../utils/format';
 import { getEquipmentDepreciationPerHour, getFilamentCostPerGram } from '../utils/pricing';
 import { OtaUpdateCard } from './OtaUpdateCard';
+import { FullLockBadge, PlanStatusCard } from './PlanGate';
 
 type SettingsSection = 'params' | 'filaments' | 'equipments' | 'company';
 
@@ -44,6 +48,14 @@ export const SettingsTab: React.FC = () => {
     showToast,
   } = useApp();
 
+  const { policy, can, canAddFilament, canAddEquipment, openUpgradeModal } = usePlan();
+  const maxFilaments = policy.limits.maxFilaments;
+  const maxEquipments = policy.limits.maxEquipments;
+  const filamentLimitReached = !canAddFilament(state.filaments.length);
+  const equipmentLimitReached = !canAddEquipment(state.equipments.length);
+  const allowBackup = can('jsonBackup');
+  const allowAdvanced = can('advancedPricingRules');
+
   const [section, setSection] = useState<SettingsSection>('params');
 
   const [editingFilId, setEditingFilId] = useState<string | null>(null);
@@ -63,6 +75,10 @@ export const SettingsTab: React.FC = () => {
 
   const handleSubmitFilament = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingFilId && filamentLimitReached) {
+      openUpgradeModal('unlimitedCatalog');
+      return;
+    }
     const name = filName.trim();
     const spoolWeightG = parseNum(filWeight);
     const spoolPrice = parseNum(filPrice);
@@ -91,6 +107,10 @@ export const SettingsTab: React.FC = () => {
 
   const handleSubmitEquipment = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingEqId && equipmentLimitReached) {
+      openUpgradeModal('unlimitedCatalog');
+      return;
+    }
     const name = eqName.trim();
     const powerW = parseNum(eqPower);
     const machineValue = parseNum(eqValue);
@@ -149,9 +169,23 @@ export const SettingsTab: React.FC = () => {
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: 'params', label: 'Parâmetros Globais', icon: Sliders },
-    { id: 'filaments', label: `Filamentos (${state.filaments.length})`, icon: Disc3 },
-    { id: 'equipments', label: `Equipamentos (${state.equipments.length})`, icon: Cpu },
-    { id: 'company', label: '3DL, Backup & OTA', icon: Building2 },
+    {
+      id: 'filaments',
+      label:
+        maxFilaments !== null
+          ? `Filamentos (${state.filaments.length}/${maxFilaments})`
+          : `Filamentos (${state.filaments.length})`,
+      icon: Disc3,
+    },
+    {
+      id: 'equipments',
+      label:
+        maxEquipments !== null
+          ? `Equipamentos (${state.equipments.length}/${maxEquipments})`
+          : `Equipamentos (${state.equipments.length})`,
+      icon: Cpu,
+    },
+    { id: 'company', label: '3DL, Plano, Backup & OTA', icon: Building2 },
   ];
 
   const previewAutoDep =
@@ -244,8 +278,15 @@ export const SettingsTab: React.FC = () => {
                 onChange={(e) => updateParams({ lossMarginPercent: parseNum(e.target.value) })}
                 className="input-3dl num-tabular"
               />
-              <p className="text-[11px] text-[var(--text-dim)] mt-1">
-                Impressões &gt; 7h aplicam no mínimo 10%.
+              <p className="text-[11px] text-[var(--text-dim)] mt-1 flex items-center flex-wrap gap-1">
+                {allowAdvanced ? (
+                  'Impressões > 7h aplicam no mínimo 10%.'
+                ) : (
+                  <>
+                    <span>Regra automática &gt; 7h (mín. 10%) na Versão Full.</span>
+                    <FullLockBadge />
+                  </>
+                )}
               </p>
             </div>
 
@@ -343,9 +384,37 @@ export const SettingsTab: React.FC = () => {
       {section === 'filaments' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form onSubmit={handleSubmitFilament} className="lg:col-span-5 card-3dl p-5 space-y-4">
-            <h2 className="text-base font-bold text-[var(--text-main)]">
-              {editingFilId ? 'Editar Filamento' : 'Novo Filamento'}
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-[var(--text-main)]">
+                {editingFilId ? 'Editar Filamento' : 'Novo Filamento'}
+              </h2>
+              {maxFilaments !== null && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/35 num-tabular">
+                  {state.filaments.length}/{maxFilaments} Free
+                </span>
+              )}
+            </div>
+
+            {!editingFilId && filamentLimitReached && (
+              <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs space-y-2.5">
+                <div className="flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <p>
+                    A Versão Teste (Free) permite adicionar até{' '}
+                    <strong>{maxFilaments} filamentos</strong>. Você ainda pode editar ou excluir os
+                    itens existentes, ou liberar cadastros ilimitados na Versão Full.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openUpgradeModal('unlimitedCatalog')}
+                  className="btn-primary-3dl w-full min-h-[38px] text-xs"
+                >
+                  <Crown className="w-3.5 h-3.5" />
+                  Desbloquear Filamentos Ilimitados
+                </button>
+              </div>
+            )}
 
             <div>
               <label className="label-3dl" htmlFor="fil-name">
@@ -357,7 +426,8 @@ export const SettingsTab: React.FC = () => {
                 value={filName}
                 onChange={(e) => setFilName(e.target.value)}
                 placeholder="Ex: PLA Silk, PETG Preto, TPU..."
-                className="input-3dl"
+                disabled={!editingFilId && filamentLimitReached}
+                className="input-3dl disabled:opacity-55 disabled:cursor-not-allowed"
                 required
               />
             </div>
@@ -375,7 +445,8 @@ export const SettingsTab: React.FC = () => {
                   step="50"
                   value={filWeight}
                   onChange={(e) => setFilWeight(e.target.value)}
-                  className="input-3dl num-tabular"
+                  disabled={!editingFilId && filamentLimitReached}
+                  className="input-3dl num-tabular disabled:opacity-55 disabled:cursor-not-allowed"
                   required
                 />
               </div>
@@ -392,7 +463,8 @@ export const SettingsTab: React.FC = () => {
                   step="0.5"
                   value={filPrice}
                   onChange={(e) => setFilPrice(e.target.value)}
-                  className="input-3dl num-tabular"
+                  disabled={!editingFilId && filamentLimitReached}
+                  className="input-3dl num-tabular disabled:opacity-55 disabled:cursor-not-allowed"
                   required
                 />
               </div>
@@ -409,10 +481,22 @@ export const SettingsTab: React.FC = () => {
             </div>
 
             <div className="flex gap-2">
-              <button type="submit" className="btn-primary-3dl flex-1">
-                <Plus className="w-4 h-4" />
-                {editingFilId ? 'Salvar Alterações' : 'Adicionar Filamento'}
-              </button>
+              {!editingFilId && filamentLimitReached ? (
+                <button
+                  type="button"
+                  onClick={() => openUpgradeModal('unlimitedCatalog')}
+                  className="btn-secondary-3dl flex-1"
+                >
+                  <Lock className="w-4 h-4 text-amber-300" />
+                  Limite Free atingido
+                  <FullLockBadge />
+                </button>
+              ) : (
+                <button type="submit" className="btn-primary-3dl flex-1">
+                  <Plus className="w-4 h-4" />
+                  {editingFilId ? 'Salvar Alterações' : 'Adicionar Filamento'}
+                </button>
+              )}
               {editingFilId && (
                 <button
                   type="button"
@@ -476,9 +560,37 @@ export const SettingsTab: React.FC = () => {
       {section === 'equipments' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form onSubmit={handleSubmitEquipment} className="lg:col-span-5 card-3dl p-5 space-y-4">
-            <h2 className="text-base font-bold text-[var(--text-main)]">
-              {editingEqId ? 'Editar Equipamento' : 'Novo Equipamento'}
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-[var(--text-main)]">
+                {editingEqId ? 'Editar Equipamento' : 'Novo Equipamento'}
+              </h2>
+              {maxEquipments !== null && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/35 num-tabular">
+                  {state.equipments.length}/{maxEquipments} Free
+                </span>
+              )}
+            </div>
+
+            {!editingEqId && equipmentLimitReached && (
+              <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs space-y-2.5">
+                <div className="flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <p>
+                    A Versão Teste (Free) permite adicionar até{' '}
+                    <strong>{maxEquipments} impressoras</strong>. Você ainda pode editar ou excluir
+                    os itens existentes, ou liberar cadastros ilimitados na Versão Full.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openUpgradeModal('unlimitedCatalog')}
+                  className="btn-primary-3dl w-full min-h-[38px] text-xs"
+                >
+                  <Crown className="w-3.5 h-3.5" />
+                  Desbloquear Impressoras Ilimitadas
+                </button>
+              </div>
+            )}
 
             <div>
               <label className="label-3dl" htmlFor="eq-name">
@@ -490,7 +602,8 @@ export const SettingsTab: React.FC = () => {
                 value={eqName}
                 onChange={(e) => setEqName(e.target.value)}
                 placeholder="Ex: Bambu A1 Combo, K1C, Ender 3..."
-                className="input-3dl"
+                disabled={!editingEqId && equipmentLimitReached}
+                className="input-3dl disabled:opacity-55 disabled:cursor-not-allowed"
                 required
               />
             </div>
@@ -508,7 +621,8 @@ export const SettingsTab: React.FC = () => {
                   step="10"
                   value={eqPower}
                   onChange={(e) => setEqPower(e.target.value)}
-                  className="input-3dl num-tabular"
+                  disabled={!editingEqId && equipmentLimitReached}
+                  className="input-3dl num-tabular disabled:opacity-55 disabled:cursor-not-allowed"
                   required
                 />
               </div>
@@ -525,7 +639,8 @@ export const SettingsTab: React.FC = () => {
                   step="50"
                   value={eqValue}
                   onChange={(e) => setEqValue(e.target.value)}
-                  className="input-3dl num-tabular"
+                  disabled={!editingEqId && equipmentLimitReached}
+                  className="input-3dl num-tabular disabled:opacity-55 disabled:cursor-not-allowed"
                   required
                 />
               </div>
@@ -536,8 +651,9 @@ export const SettingsTab: React.FC = () => {
                 <input
                   type="checkbox"
                   checked={eqUseFixed}
+                  disabled={!editingEqId && equipmentLimitReached}
                   onChange={(e) => setEqUseFixed(e.target.checked)}
-                  className="w-4 h-4 accent-[var(--color-accent)] rounded cursor-pointer"
+                  className="w-4 h-4 accent-[var(--color-accent)] rounded cursor-pointer disabled:opacity-55"
                 />
                 <span className="text-xs font-medium text-[var(--text-main)]">
                   Digitar depreciação fixa por hora (manual)
@@ -556,8 +672,9 @@ export const SettingsTab: React.FC = () => {
                     min="0"
                     step="0.1"
                     value={eqFixedDep}
+                    disabled={!editingEqId && equipmentLimitReached}
                     onChange={(e) => setEqFixedDep(e.target.value)}
-                    className="input-3dl num-tabular"
+                    className="input-3dl num-tabular disabled:opacity-55 disabled:cursor-not-allowed"
                   />
                 </div>
               ) : (
@@ -573,10 +690,22 @@ export const SettingsTab: React.FC = () => {
             </div>
 
             <div className="flex gap-2">
-              <button type="submit" className="btn-primary-3dl flex-1">
-                <Plus className="w-4 h-4" />
-                {editingEqId ? 'Salvar Alterações' : 'Adicionar Equipamento'}
-              </button>
+              {!editingEqId && equipmentLimitReached ? (
+                <button
+                  type="button"
+                  onClick={() => openUpgradeModal('unlimitedCatalog')}
+                  className="btn-secondary-3dl flex-1"
+                >
+                  <Lock className="w-4 h-4 text-amber-300" />
+                  Limite Free atingido
+                  <FullLockBadge />
+                </button>
+              ) : (
+                <button type="submit" className="btn-primary-3dl flex-1">
+                  <Plus className="w-4 h-4" />
+                  {editingEqId ? 'Salvar Alterações' : 'Adicionar Equipamento'}
+                </button>
+              )}
               {editingEqId && (
                 <button
                   type="button"
@@ -721,31 +850,42 @@ export const SettingsTab: React.FC = () => {
           </section>
 
           <section className="lg:col-span-5 card-3dl p-5 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <Database className="w-5 h-5 text-[var(--color-accent)]" />
-              <div>
-                <h2 className="text-base font-bold text-[var(--text-main)]">
-                  Backup Offline (JSON)
-                </h2>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Inclui cadastros, histórico, Meus Dados A4 e temas personalizados.
-                </p>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Database className="w-5 h-5 text-[var(--color-accent)] shrink-0" />
+                <div>
+                  <h2 className="text-base font-bold text-[var(--text-main)]">
+                    Backup Offline (JSON)
+                  </h2>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Inclui cadastros, histórico, Meus Dados A4 e temas personalizados.
+                  </p>
+                </div>
               </div>
+              {!allowBackup && <FullLockBadge />}
             </div>
 
             <div className="space-y-2.5">
-              <button type="button" onClick={exportBackup} className="btn-primary-3dl w-full">
+              <button
+                type="button"
+                onClick={allowBackup ? exportBackup : () => openUpgradeModal('jsonBackup')}
+                className="btn-primary-3dl w-full"
+              >
                 <Download className="w-4 h-4" />
                 Exportar Backup JSON
+                {!allowBackup && <FullLockBadge />}
               </button>
 
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() =>
+                  allowBackup ? fileInputRef.current?.click() : openUpgradeModal('jsonBackup')
+                }
                 className="btn-secondary-3dl w-full"
               >
                 <Upload className="w-4 h-4 text-[var(--color-accent)]" />
                 Importar Backup JSON
+                {!allowBackup && <FullLockBadge />}
               </button>
               <input
                 ref={fileInputRef}
@@ -796,6 +936,7 @@ export const SettingsTab: React.FC = () => {
           </section>
           </div>
 
+          <PlanStatusCard />
           <OtaUpdateCard />
         </div>
       )}

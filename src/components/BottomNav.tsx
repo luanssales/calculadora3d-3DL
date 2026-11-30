@@ -1,6 +1,7 @@
 import React from 'react';
-import { Calculator, Clock, FileText, Layers, Palette, Settings } from 'lucide-react';
+import { Calculator, Clock, FileText, Layers, Lock, Palette, Settings } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePlan } from '../context/PlanContext';
 import type { ActiveTab } from '../types';
 
 const MOBILE_TABS: {
@@ -18,6 +19,14 @@ const MOBILE_TABS: {
 
 export const BottomNav: React.FC = () => {
   const { state, activeTab, setActiveTab } = useApp();
+  const { can } = usePlan();
+
+  const isTabLocked = (id: ActiveTab) => {
+    if (id === 'batch') return !can('batchQuotes');
+    if (id === 'quote') return !can('quoteA4WhiteLabel');
+    if (id === 'custom') return !can('customThemes');
+    return false;
+  };
 
   return (
     <nav
@@ -28,8 +37,10 @@ export const BottomNav: React.FC = () => {
       <div className="grid grid-cols-6 gap-0.5 px-1 pt-1.5">
         {MOBILE_TABS.map(({ id, label, icon: Icon }) => {
           const isActive = activeTab === id;
-          const badge =
-            id === 'batch' && state.batchItems.length > 0
+          const locked = isTabLocked(id);
+          const badge = locked
+            ? null
+            : id === 'batch' && state.batchItems.length > 0
               ? state.batchItems.length
               : id === 'quote' && state.quoteA4.items.length > 0
                 ? state.quoteA4.items.length
@@ -50,6 +61,11 @@ export const BottomNav: React.FC = () => {
             >
               <div className="relative">
                 <Icon className="w-4 h-4" />
+                {locked && (
+                  <span className="absolute -top-1.5 -right-2 w-3.5 h-3.5 flex items-center justify-center rounded-full bg-amber-500/90 text-[#111118]">
+                    <Lock className="w-2.5 h-2.5" />
+                  </span>
+                )}
                 {badge !== null && (
                   <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 flex items-center justify-center rounded-full bg-[var(--color-accent)] text-white text-[9px] font-bold num-tabular">
                     {badge}

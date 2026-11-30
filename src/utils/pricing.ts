@@ -51,12 +51,19 @@ function safeNonNegative(value: number): number {
   return value;
 }
 
+export interface PricingOptions {
+  /** false no plano Free: desativa regra automática >7h e taxa de marketplace */
+  enableAdvancedRules?: boolean;
+}
+
 export function calculateItemPricing(
   item: QuoteItemInput,
   filaments: Filament[],
   equipments: Equipment[],
-  params: GlobalParams
+  params: GlobalParams,
+  options: PricingOptions = {}
 ): ItemPricingResult {
+  const enableAdvancedRules = options.enableAdvancedRules ?? true;
   const effectiveFilament = resolveEffectiveFilament(item, filaments, params);
   const effectiveEquipment = resolveEffectiveEquipment(item, equipments, params);
 
@@ -84,9 +91,9 @@ export function calculateItemPricing(
   const energyCost = timePerPieceH * (powerW / 1000) * energyRate;
   const depreciationCost = timePerPieceH * depreciationPerHour;
 
-  // Taxa de perda: se Tempo Total Mesa > 7h, aplicar no mínimo 10% (ou a Margem de Perda Global)
+  // Taxa de perda: se Tempo Total Mesa > 7h (recurso avançado), aplicar no mínimo 10% (ou Margem Global)
   const globalLossPct = safeNonNegative(params.lossMarginPercent);
-  const longPrintLossTriggered = totalPlateTimeH > 7;
+  const longPrintLossTriggered = enableAdvancedRules && totalPlateTimeH > 7;
   const appliedLossPercent = longPrintLossTriggered
     ? Math.max(10, globalLossPct)
     : globalLossPct;
@@ -107,8 +114,8 @@ export function calculateItemPricing(
   const profitMarginPct = safeNonNegative(item.profitMarginPercent);
   const basePrice = totalUnitCost * (1 + profitMarginPct / 100);
 
-  // Taxa de marketplace / maquininha (%) — clamp < 100% para evitar divisão por zero
-  const rawFee = safeNonNegative(item.marketplaceFeePercent);
+  // Taxa de marketplace / maquininha (%) — ativa apenas com regras avançadas
+  const rawFee = enableAdvancedRules ? safeNonNegative(item.marketplaceFeePercent) : 0;
   const marketplaceFeePercent = Math.min(rawFee, 99.9);
   const feeRatio = marketplaceFeePercent / 100;
 
@@ -196,10 +203,11 @@ export function calculateBatchSummary(
   items: QuoteItemInput[],
   filaments: Filament[],
   equipments: Equipment[],
-  params: GlobalParams
+  params: GlobalParams,
+  options: PricingOptions = {}
 ): { results: ItemPricingResult[]; summary: BatchSummary } {
   const results = items.map((item) =>
-    calculateItemPricing(item, filaments, equipments, params)
+    calculateItemPricing(item, filaments, equipments, params, options)
   );
 
   const summary = results.reduce<BatchSummary>(

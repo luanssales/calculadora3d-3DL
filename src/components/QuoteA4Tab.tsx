@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePlan } from '../context/PlanContext';
 import type { A4QrMode } from '../types';
 import {
   A4_QR_MODE_OPTIONS,
@@ -30,6 +31,7 @@ import {
   calculateQuoteA4Totals,
   copyTextToClipboard,
 } from '../utils/whatsapp';
+import { PlanGateCard } from './PlanGate';
 import { QuoteA4Sheet } from './QuoteA4Sheet';
 
 const A4_WIDTH_PX = 793.7;
@@ -87,6 +89,9 @@ export const QuoteA4Tab: React.FC = () => {
     showToast,
   } = useApp();
 
+  const { can } = usePlan();
+  const allowQuoteA4 = can('quoteA4WhiteLabel');
+
   const [exportingPdf, setExportingPdf] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const previewWrapRef = useRef<HTMLDivElement>(null);
@@ -98,7 +103,7 @@ export const QuoteA4Tab: React.FC = () => {
 
   useEffect(() => {
     const el = previewWrapRef.current;
-    if (!el || quoteA4SubTab !== 'sheet') return;
+    if (!el || !allowQuoteA4 || quoteA4SubTab !== 'sheet') return;
 
     const updateScale = () => {
       const availW = el.clientWidth;
@@ -111,7 +116,7 @@ export const QuoteA4Tab: React.FC = () => {
     const ro = new ResizeObserver(updateScale);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [quoteA4SubTab]);
+  }, [allowQuoteA4, quoteA4SubTab]);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -172,6 +177,10 @@ export const QuoteA4Tab: React.FC = () => {
   };
 
   const currentLogoSrc = state.company.logoDataUrl || './logo.png';
+
+  if (!allowQuoteA4) {
+    return <PlanGateCard feature="quoteA4WhiteLabel" />;
+  }
 
   return (
     <div className="space-y-5">

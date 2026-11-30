@@ -9,9 +9,11 @@ import {
   Plus,
   Sparkles,
 } from 'lucide-react';
+import { usePlan } from '../context/PlanContext';
 import type { Equipment, Filament, GlobalParams, QuoteItemInput } from '../types';
 import { formatBRL, formatBRLPrecise } from '../utils/format';
 import { getEquipmentDepreciationPerHour, getFilamentCostPerGram } from '../utils/pricing';
+import { FullLockBadge } from './PlanGate';
 
 interface ItemFormFieldsProps {
   item: QuoteItemInput;
@@ -39,11 +41,14 @@ export const ItemFormFields: React.FC<ItemFormFieldsProps> = ({
   params,
   onOpenSettings,
 }) => {
+  const { can, openUpgradeModal } = usePlan();
+  const allowAdvanced = can('advancedPricingRules');
+
   const hasAnyExtras =
     item.packagingCost > 0 ||
     item.laborCost > 0 ||
     item.accessoriesCost > 0 ||
-    item.marketplaceFeePercent > 0;
+    (allowAdvanced && item.marketplaceFeePercent > 0);
 
   const [extrasOpen, setExtrasOpen] = useState(hasAnyExtras);
 
@@ -217,11 +222,22 @@ export const ItemFormFields: React.FC<ItemFormFieldsProps> = ({
             <Clock className="w-3.5 h-3.5 text-[var(--color-accent)]" />
             Tempo de Impressão da Mesa
           </span>
-          {isLongPrint && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/35">
-              &gt; 7h: perda mín. 10%
-            </span>
-          )}
+          {isLongPrint &&
+            (allowAdvanced ? (
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/35">
+                &gt; 7h: perda mín. 10%
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openUpgradeModal('advancedPricingRules')}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/35 hover:border-amber-300 cursor-pointer"
+                title="Regra automática de perda mínima de 10% acima de 7h (Versão Full)"
+              >
+                <Lock className="w-3 h-3" />
+                &gt; 7h (Full)
+              </button>
+            ))}
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="relative">
@@ -391,30 +407,52 @@ export const ItemFormFields: React.FC<ItemFormFieldsProps> = ({
             </div>
 
             <div>
-              <label className="label-3dl" htmlFor={`fee-${item.id}`}>
-                Taxa Marketplace / Maquininha (%)
-              </label>
-              <div className="relative">
-                <input
-                  id={`fee-${item.id}`}
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  max="99"
-                  step="0.5"
-                  value={item.marketplaceFeePercent || ''}
-                  onChange={(e) =>
-                    onChange({
-                      marketplaceFeePercent: Math.min(99, parseNumericInput(e.target.value)),
-                    })
-                  }
-                  placeholder="0"
-                  className="input-3dl pr-10 num-tabular"
-                />
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-amber-300">
-                  %
-                </span>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label
+                  className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
+                  htmlFor={`fee-${item.id}`}
+                >
+                  Taxa Marketplace / Maquininha (%)
+                </label>
+                {!allowAdvanced && <FullLockBadge />}
               </div>
+              {allowAdvanced ? (
+                <div className="relative">
+                  <input
+                    id={`fee-${item.id}`}
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    max="99"
+                    step="0.5"
+                    value={item.marketplaceFeePercent || ''}
+                    onChange={(e) =>
+                      onChange({
+                        marketplaceFeePercent: Math.min(99, parseNumericInput(e.target.value)),
+                      })
+                    }
+                    placeholder="0"
+                    className="input-3dl pr-10 num-tabular"
+                  />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-amber-300">
+                    %
+                  </span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openUpgradeModal('advancedPricingRules')}
+                  className="input-3dl flex items-center justify-between gap-2 text-left text-xs text-amber-200/90 border-dashed border-amber-400/40 hover:border-amber-300 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    Taxas de venda na Versão Full
+                  </span>
+                  <span className="font-semibold text-[var(--color-accent-soft)] shrink-0">
+                    Liberar
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         )}

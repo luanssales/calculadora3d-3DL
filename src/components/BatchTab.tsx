@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePlan } from '../context/PlanContext';
 import { APPLY_MODE_OPTIONS, createEmptyItem } from '../data/defaults';
 import type { QuoteItemInput } from '../types';
 import { formatBRL, formatHours, formatWeight } from '../utils/format';
@@ -25,6 +26,7 @@ import { exportQuotePDF } from '../utils/pdf';
 import { calculateBatchSummary, calculateItemPricing } from '../utils/pricing';
 import { buildWhatsAppMessage, copyTextToClipboard } from '../utils/whatsapp';
 import { ItemFormFields } from './ItemFormFields';
+import { PlanGateCard } from './PlanGate';
 import { PriceBar } from './PriceBar';
 
 export const BatchTab: React.FC = () => {
@@ -44,6 +46,7 @@ export const BatchTab: React.FC = () => {
     showToast,
   } = useApp();
 
+  const { can } = usePlan();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftItem, setDraftItem] = useState<QuoteItemInput>(() =>
@@ -174,6 +177,10 @@ export const BatchTab: React.FC = () => {
     state.params.applyMode === 'global_all' || state.params.applyMode === 'global_filament';
   const showGlobalEquipment =
     state.params.applyMode === 'global_all' || state.params.applyMode === 'global_equipment';
+
+  if (!can('batchQuotes')) {
+    return <PlanGateCard feature="batchQuotes" />;
+  }
 
   return (
     <div className="space-y-5">

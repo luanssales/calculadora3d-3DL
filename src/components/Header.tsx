@@ -1,6 +1,7 @@
 import React from 'react';
-import { Calculator, Clock, FileText, Layers, Palette, Settings } from 'lucide-react';
+import { Calculator, Clock, FileText, Layers, Lock, Palette, Settings } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePlan } from '../context/PlanContext';
 import type { ActiveTab } from '../types';
 
 const NAV_ITEMS: {
@@ -18,7 +19,18 @@ const NAV_ITEMS: {
 
 export const Header: React.FC = () => {
   const { state, activeTab, setActiveTab } = useApp();
-  const logoSrc = state.company.logoDataUrl || './logo.png';
+  const { can } = usePlan();
+  const logoSrc =
+    can('quoteA4WhiteLabel') && state.company.logoDataUrl
+      ? state.company.logoDataUrl
+      : './logo.png';
+
+  const isTabLocked = (id: ActiveTab) => {
+    if (id === 'batch') return !can('batchQuotes');
+    if (id === 'quote') return !can('quoteA4WhiteLabel');
+    if (id === 'custom') return !can('customThemes');
+    return false;
+  };
 
   return (
     <header
@@ -52,8 +64,10 @@ export const Header: React.FC = () => {
         <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-1 shrink-0">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const isActive = activeTab === id;
-            const badge =
-              id === 'batch' && state.batchItems.length > 0
+            const locked = isTabLocked(id);
+            const badge = locked
+              ? null
+              : id === 'batch' && state.batchItems.length > 0
                 ? state.batchItems.length
                 : id === 'quote' && state.quoteA4.items.length > 0
                   ? state.quoteA4.items.length
@@ -74,6 +88,9 @@ export const Header: React.FC = () => {
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span>{label}</span>
+                {locked && (
+                  <Lock className="w-3 h-3 text-amber-300 shrink-0" aria-label="Recurso Full" />
+                )}
                 {badge !== null && (
                   <span
                     className={`ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full num-tabular ${

@@ -10,11 +10,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePlan } from '../context/PlanContext';
 import type { QuoteType, SavedQuote } from '../types';
 import { formatBRL, formatDateTime, formatHours, formatWeight } from '../utils/format';
 import { exportQuotePDF } from '../utils/pdf';
 import { calculateItemPricing } from '../utils/pricing';
 import { buildWhatsAppMessage, copyTextToClipboard } from '../utils/whatsapp';
+import { FullLockBadge } from './PlanGate';
 
 export const HistoryTab: React.FC = () => {
   const {
@@ -25,6 +27,10 @@ export const HistoryTab: React.FC = () => {
     setActiveTab,
     showToast,
   } = useApp();
+
+  const { can, openUpgradeModal } = usePlan();
+  const allowQuoteA4 = can('quoteA4WhiteLabel');
+  const allowAdvanced = can('advancedPricingRules');
 
   const [query, setQuery] = useState('');
   const [filterType, setFilterType] = useState<'all' | QuoteType>('all');
@@ -47,7 +53,9 @@ export const HistoryTab: React.FC = () => {
     notes: quote.notes,
     items: quote.items.map((input) => ({
       input,
-      result: calculateItemPricing(input, state.filaments, state.equipments, state.params),
+      result: calculateItemPricing(input, state.filaments, state.equipments, state.params, {
+        enableAdvancedRules: allowAdvanced,
+      }),
     })),
     company: state.company,
   });
@@ -62,6 +70,10 @@ export const HistoryTab: React.FC = () => {
   };
 
   const handleExportPdf = async (quote: SavedQuote) => {
+    if (!allowQuoteA4) {
+      openUpgradeModal('quoteA4WhiteLabel');
+      return;
+    }
     try {
       await exportQuotePDF(buildPayload(quote));
       showToast('PDF gerado com sucesso!');
@@ -234,6 +246,7 @@ export const HistoryTab: React.FC = () => {
                 >
                   <FileDown className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                   PDF
+                  {!allowQuoteA4 && <FullLockBadge />}
                 </button>
 
                 <button
