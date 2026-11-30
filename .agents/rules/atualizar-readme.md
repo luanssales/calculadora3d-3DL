@@ -1,19 +1,14 @@
 ---
 trigger: always_on
-description: Mantém o README.md automaticamente sincronizado e no estilo vitrine (cabeçalho centralizado com badges, citação curta, listas objetivas, seções bem divididas e blocos de comando) sempre que houver alterações relevantes na Calculadora 3DL.
+description: Mantém o README.md automaticamente atualizado no formato comercial de vitrine (voltado ao usuário final e comprador, sem comandos técnicos ou instruções de desenvolvedor) sempre que houver alterações relevantes para o usuário na Calculadora 3DL.
 ---
 
-# Regra Permanente: Atualização Automática e Estilo Vitrine do README.md
+# Regra Permanente: README.md Comercial (Estilo Vitrine)
 
-Sempre que o usuário solicitar qualquer alteração relevante neste projeto que envolva:
-- Nova funcionalidade, aba, sub-aba ou fluxo de tela;
-- Novo campo, cadastro, parâmetro global ou valor padrão;
-- Alteração ou inclusão de fórmula de cálculo, regra de perda, taxa ou desconto;
-- Novo tema, opção de customização visual ou configuração do Orçamento A4 / QR Code / PDF / WhatsApp;
-- Novo script no `package.json`, comando de build, workflow de deploy ou automação (`.bat`, GitHub Actions, Electron, Capacitor, PWA);
+Sempre que houver alterações relevantes voltadas ao usuário final neste projeto (novas funcionalidades, recursos visuais, regras de precificação, temas, melhorias no Orçamento A4/PDF/WhatsApp ou planos Free/Full):
 
-**VOCÊ DEVE atualizar o `README.md` na raiz do projeto automaticamente na mesma entrega**, sem esperar o usuário pedir, respeitando obrigatoriamente:
-1. **Estilo Vitrine preservado:** manter o cabeçalho centralizado (`<div align="center">`) com logo, título, subtítulo, badges `shields.io`, citação curta em destaque, divisores (`---`), listas objetivas, seções bem divididas e blocos de comando limpos (` ```bash `);
-2. **Fidelidade 100% ao código:** refletir exatamente as funções, fórmulas, temas, nomes de artefatos e scripts atuais (sem divergências ou informações obsoletas);
-3. **Markdown limpo:** nunca deixar escapes indevidos (`\*`, `\#`, `\``, `\---`, `\<`) nem blocos de código sem fechamento;
-4. **Resumo final:** mencionar brevemente a atualização do `README.md` na resposta entregue ao usuário.
+**VOCÊ DEVE atualizar o `README.md` na raiz do projeto automaticamente na mesma entrega**, respeitando obrigatoriamente:
+1. **100% Comercial (Zero conteúdo técnico de desenvolvedor):** NUNCA inclua comandos de terminal (`npm run`, `npm install`, `git`), scripts `.bat`, instruções de build, deploy, GitHub Actions, arquitetura interna ou estrutura de pastas/OTA técnico no `README.md`.
+2. **Estilo Vitrine preservado:** manter o cabeçalho e o rodapé centralizados em HTML limpo (`<div align="center">`) com `logo.png`, badges `for-the-badge` na paleta 3DL (`#8B5CF6`, `#502098`, `#281848`), citação de impacto, seções em Markdown puro bem divididas (`---`), tabela comparativa **Versão Teste (Free) vs. Versão Completa (Full)**, seção **Como Acessar e Baixar** e contatos oficiais (WhatsApp e Instagram).
+3. **HTML e Markdown 100% limpos:** nunca deixar caracteres escapados indevidamente (`\<`, `\_`, `\&`, `\*`, `\#`, `\---`) nem links duplicados dentro de `href` ou `src`.
+4. **Fidelidade ao produto:** descrever apenas recursos reais presentes no aplicativo e mencionar brevemente a atualização do `README.md` no resumo final ao usuário.

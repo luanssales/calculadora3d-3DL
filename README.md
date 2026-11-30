@@ -1,121 +1,90 @@
-\<div align="center"\>
+<div align="center">
 
-\<img src="logo.png" alt="Logo 3DL" width="130" /\>
+<img src="logo.png" alt="Logo 3DL — Soluções em Impressão 3D" width="130" />
 
-\<h1\>3DL — Calculadora e Precificação FDM\</h1\>
+<h1>3DL — Calculadora e Precificação FDM</h1>
 
-\<p\>
+<p>
+  <strong>Calcule custos reais, precifique com segurança e gere orçamentos A4 prontos para o cliente</strong><br />
+  <em>Disponível 100% online (Web/PWA), no PC (Windows) e no Android (APK)</em>
+</p>
 
-  \<strong\>Calcule custos reais, precifique com segurança e gere orçamentos A4 prontos para o cliente.\</strong\>\<br/\>
+<p>
+  <a href="https://luanssales.github.io/calculadora3d-3DL/">
+    <img src="https://img.shields.io/badge/Web%20%2F%20PWA-Acessar%20Online-8B5CF6?style=for-the-badge" alt="Acessar Web / PWA" />
+  </a>
+  <a href="https://github.com/luanssales/calculadora3d-3DL/releases">
+    <img src="https://img.shields.io/badge/Windows-Setup%20%26%20Portable-502098?style=for-the-badge" alt="Baixar para Windows" />
+  </a>
+  <a href="https://github.com/luanssales/calculadora3d-3DL/releases">
+    <img src="https://img.shields.io/badge/Android-Baixar%20APK-281848?style=for-the-badge" alt="Baixar APK Android" />
+  </a>
+</p>
 
-  \<em\>Disponível 100% online (Web/PWA), no PC (Windows) e no Android (APK)\</em\>
+<p>
+  <em>"Saber o custo exato de cada grama, minuto de máquina e taxa de venda é o que separa hobby de operação lucrativa."</em><br />
+  <strong>— 3DL — Soluções em Impressão 3D</strong>
+</p>
 
-\</p\>
+</div>
 
-\<p\>
+---
 
-  \<a href="\[https://luanssales.github.io/calculadora3d-3DL/\](https://luanssales.github.io/calculadora3d-3DL/)"\>
+## Por que usar a Calculadora 3DL?
 
-   \<img src="\[https://img.shields.io/badge/Acessar\_Web\_%2F\_PWA-Online-8B5CF6?style=for-the-badge\&logo=googlechrome\&logoColor=white\](https://img.shields.io/badge/Acessar\_Web\_%2F\_PWA-Online-8B5CF6?style=for-the-badge\&logo=googlechrome\&logoColor=white)" alt="Web / PWA" /\>
+Precificar impressão 3D apenas pelo peso do filamento é o caminho mais rápido para trabalhar muito e lucrar pouco. Quando você ignora **horas de mesa**, **consumo de energia**, **depreciação da impressora**, **margem de falha em peças longas**, **pós-processamento** e **taxas de maquininha ou marketplace**, o prejuízo aparece no fim do mês.
 
-  \</a\>
+A **Calculadora 3DL** reúne tudo isso em uma interface rápida, limpa e intuitiva — funcionando **100% offline** no celular ou no PC — para você formar preços seguros em segundos e enviar propostas profissionais que valorizam o seu trabalho.
 
-  \<a href="\[https://github.com/luanssales/calculadora3d-3DL/releases\](https://github.com/luanssales/calculadora3d-3DL/releases)"\>
+---
 
-   \<img src="\[https://img.shields.io/badge/Windows-Setup\_%26\_Portable-502098?style=for-the-badge\&logo=windows\&logoColor=white\](https://img.shields.io/badge/Windows-Setup\_%26\_Portable-502098?style=for-the-badge\&logo=windows\&logoColor=white)" alt="Windows" /\>
+## Principais Recursos
 
-  \</a\>
+- **Precificação FDM Completa:** calcule por peça unitária ou mesa cheia com campos separados de horas e minutos, custo exato de material, energia elétrica, depreciação da máquina, margem de perda/falha (com proteção automática para impressões acima de 7h), custos extras (embalagem, mão de obra e acessórios), margem de lucro em porcentagem (%), ajuste real de taxas de marketplace/maquininha, divisão do lucro líquido (50% Reinvestimento / 50% Caixa de Reserva) e simulação de descontos reais de 15% e 30% sobre o preço final.
+- **Gestão de Lote / Produção:** adicione múltiplos itens no mesmo orçamento e visualize no topo o resumo consolidado de faturamento total, custo total, lucro líquido, tempo total de impressão e consumo total de filamento.
+- **Orçamento A4 White-Label:** cadastre a sua logo e os dados do seu estúdio uma única vez para gerar propostas comerciais em folha A4 com prévia ao vivo, QR Code automático no rodapé (WhatsApp, Instagram, Pix ou link personalizado), impressão direta, exportação em PDF e resumo pronto para WhatsApp — sem nunca expor custos internos ou margens ao cliente.
+- **Personalização & Temas:** escolha entre 6 temas prontos (incluindo o visual oficial 3DL Roxo Neon) ou personalize cada cor livremente no editor para deixar o aplicativo e a folha A4 com a identidade da sua marca, podendo salvar seus próprios temas.
+- **Histórico & Backup 100% Offline:** salve, pesquise, duplique e recarregue orçamentos quando quiser sem depender de internet, além de exportar e restaurar todos os seus cadastros e dados em um único arquivo JSON.
 
-  \<a href="\[https://github.com/luanssales/calculadora3d-3DL/releases\](https://github.com/luanssales/calculadora3d-3DL/releases)"\>
+---
 
-   \<img src="\[https://img.shields.io/badge/Android-App\_APK-281848?style=for-the-badge\&logo=android\&logoColor=white\](https://img.shields.io/badge/Android-App\_APK-281848?style=for-the-badge\&logo=android\&logoColor=white)" alt="Android" /\>
+## Versão Teste (Free) vs. Versão Completa (Full)
 
-  \</a\>
+| Recurso | Versão Teste (Free) | Versão Completa (Full) |
+| :--- | :---: | :---: |
+| Cálculo unitário básico | ✅ | ✅ |
+| Cadastros ilimitados de filamentos e impressoras | ❌ Limitado | ✅ |
+| Orçamento em Lote / múltiplos itens | ❌ | ✅ |
+| Orçamento A4 White-Label com sua logo, QR Code e PDF limpo | ❌ | ✅ |
+| Regras avançadas (perda >7h, taxas, lucro 50/50, descontos 15%/30%) | ❌ | ✅ |
+| Temas personalizados e edição livre de cores | ❌ | ✅ |
+| Backup e restauração completa em JSON | ❌ | ✅ |
 
-\</p\>
+---
 
-\<p\>
+## Como Acessar e Baixar
 
-  \<em\>"Saber o custo exato de cada grama, minuto de máquina e taxa de venda é o que separa hobby de operação lucrativa."\</em\>\<br/\>
+- **Web / PWA (Celular ou Computador — sem instalar):** [Abrir Calculadora 3DL Online](https://luanssales.github.io/calculadora3d-3DL/)
+- **PC Windows (Instalador Setup e Versão Portable):** [Baixar na página de Releases](https://github.com/luanssales/calculadora3d-3DL/releases)
+- **Android (Aplicativo APK):** [Baixar na página de Releases](https://github.com/luanssales/calculadora3d-3DL/releases)
 
-  \<strong\>3DL — Soluções em Impressão 3D\</strong\>
+---
 
-\</p\>
+<div align="center">
 
-\</div\>
+<h3>Contato, Suporte & Licença Full</h3>
 
-\---
+<p>Dúvidas, suporte ou interesse na <strong>Versão Completa (Full)</strong>? Fale diretamente conosco:</p>
 
-\## Por que usar a Calculadora 3DL?
+<p>
+  <a href="https://wa.me/5519992723145">
+    <img src="https://img.shields.io/badge/WhatsApp-Falar%20Agora-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Falar no WhatsApp" />
+  </a>
+  <a href="https://instagram.com/luanssales">
+    <img src="https://img.shields.io/badge/Instagram-%40luanssales-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Seguir no Instagram" />
+  </a>
+</p>
 
-Na impressão 3D FDM, errar conta de tempo de mesa, energia, depreciação da impressora ou taxa de venda faz muita gente trabalhar achando que está lucrando — ou cobrar barato demais em peças complexas. A \*\*Calculadora 3DL\*\* reúne precificação real, gestão de lote e geração de orçamentos profissionais em um único lugar.
+<p><sub>© 3DL — Soluções em Impressão 3D · Americana, SP</sub></p>
 
-\---
-
-\## Principais Recursos
-
-\* \*\*Precificação FDM Completa:\*\* cálculo instantâneo por peça ou mesa inteira (horas e minutos, quantidade de peças, filamento, energia, depreciação, margem de perda/falha, custos extras, margem de lucro em %, taxas de marketplace e descontos reais de 15% e 30%).
-
-\* \*\*Gestão de Lote / Produção:\*\* organize vários itens no mesmo pedido com resumo consolidado de faturamento, custo total, lucro líquido, tempo total e consumo de filamento em gramas.
-
-\* \*\*Orçamento A4 White-Label:\*\* cadastre os dados e a logo do seu estúdio uma única vez para gerar propostas em formato \*\*A4\*\* com prévia ao vivo, \*\*QR Code automático\*\*, exportação em PDF, impressão direta e resumo para WhatsApp — sem expor seus custos internos ao cliente.
-
-\* \*\*Personalização \& Temas:\*\* temas prontos e editor completo de cores para adaptar o aplicativo e a folha A4 à identidade visual da sua marca.
-
-\* \*\*Histórico \& Backup Seguro:\*\* salve, filtre e reutilize orçamentos anteriores, com funcionamento 100% offline e backup/restauração em JSON.
-
-\---
-
-\## Versão Teste (Free) vs. Versão Completa (Full)
-
-\| Recurso \| Versão Teste (Free) \| Versão Completa (Full) \|
-
-\| :--- \| :---: \| :---: \|
-
-\| Cálculo unitário básico (material, energia e margem) \| ✅ \| ✅ \|
-
-\| Cadastros ilimitados de filamentos e impressoras \| ❌ \*(limitado)\* \| ✅ \|
-
-\| Orçamento em Lote (múltiplos itens no pedido) \| ❌ \| ✅ \|
-
-\| Orçamento A4 White-Label (sua logo + QR Code + PDF limpo) \| ❌ \| ✅ \|
-
-\| Regras avançadas (perda \>7h, taxas, lucro 50/50, descontos) \| ❌ \| ✅ \|
-
-\| Temas personalizados e edição livre de cores \| ❌ \| ✅ \|
-
-\| Backup e restauração completa em JSON \| ❌ \| ✅ \|
-
-\---
-
-\## Como Acessar e Baixar
-
-\* \*\*Web / Celular (PWA):\*\* clique no botão \*\*Acessar Web / PWA\*\* no topo desta página para abrir direto no navegador.
-
-\* \*\*PC (Windows) e Android (APK):\*\* acesse a aba \*\*\[Releases\](https://github.com/luanssales/calculadora3d-3DL/releases)\*\* e baixe o instalador, a versão portátil ou o aplicativo Android.
-
-\---
-
-\<div align="center"\>
-
-\<h3\>Contato, Suporte \& Licença Full\</h3\>
-
-\<p\>
-
-  \<a href="\[https://wa.me/5519992723145\](https://wa.me/5519992723145)"\>
-
-   \<img src="\[https://img.shields.io/badge/WhatsApp-Falar\_com\_a\_3DL-25D366?style=for-the-badge\&logo=whatsapp\&logoColor=white\](https://img.shields.io/badge/WhatsApp-Falar\_com\_a\_3DL-25D366?style=for-the-badge\&logo=whatsapp\&logoColor=white)" alt="WhatsApp" /\>
-
-  \</a\>
-
-  \<a href="\[https://instagram.com/luanssales\](https://instagram.com/luanssales)"\>
-
-   \<img src="\[https://img.shields.io/badge/Instagram-@luanssales-E4405F?style=for-the-badge\&logo=instagram\&logoColor=white\](https://img.shields.io/badge/Instagram-@luanssales-E4405F?style=for-the-badge\&logo=instagram\&logoColor=white)" alt="Instagram" /\>
-
-  \</a\>
-
-\</p\>
-
-\<p\>\<sub\>© 3DL — Soluções em Impressão 3D · Americana, SP\</sub\>\</p\>
-
-\</div\>
+</div>
