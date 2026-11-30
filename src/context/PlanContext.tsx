@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   canAddToCatalog,
   getPlanPolicy,
@@ -15,8 +15,9 @@ import {
   resolveEffectivePlan,
   saveDevPreviewPlan,
   saveStoredLicense,
+  validateLicenseKey,
   type StoredLicenseRecord,
-} from '../utils/license';
+} from '../utils/licenseManager';
 
 interface PlanContextValue {
   buildPlan: PlanMode;
@@ -33,7 +34,8 @@ interface PlanContextValue {
   upgradeModalFeature: PlanFeatureKey | null;
   openUpgradeModal: (feature?: PlanFeatureKey) => void;
   closeUpgradeModal: () => void;
-  activateLicense: (rawKey: string) => { ok: boolean; message: string };
+  activateLicense: (rawKey: string) => Promise<{ ok: boolean; message: string }>;
+  restoreLicenseFromBackup: (rawKey: string) => Promise<boolean>;
   deactivateLicense: () => void;
   setDevPreviewPlan: (mode: PlanMode) => void;
 }
@@ -50,6 +52,21 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [upgradeModalFeature, setUpgradeModalFeature] = useState<PlanFeatureKey | null>(null);
+
+  // Reconfirmação assíncrona via Web Crypto API (crypto.subtle HMAC-SHA256) na inicialização
+  useEffect(() => {
+    if (!license?.key) return;
+    let active = true;
+    void validateLicenseKey(license.key).then((valid) => {
+      if (active && !valid) {
+        clearStoredLicense();
+        setLicense(null);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [license?.key]);
 
   const effectivePlan = useMemo(
     () =>
@@ -88,25 +105,35 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUpgradeModalOpen(false);
   }, []);
 
-  const activateLicense = useCallback((rawKey: string) => {
-    const saved = saveStoredLicense(rawKey);
-    if (!saved) {
+  const activateLicense = useCallback(
+    async (rawKey: string): Promise<{ ok: boolean; message: string }> => {
+      const saved = await saveStoredLicense(rawKey);
+      if (!saved) {
+        return {
+          ok: false,
+          message: 'Chave inválida. Verifique o código no formato 3DL-XXXX-XXXX-XXXX-XXXX.',
+        };
+      }
+      setLicense(saved);
+      if (buildPlan === 'dev_open') {
+        setDevPreviewPlanState('full');
+        saveDevPreviewPlan('full');
+      }
+      setUpgradeModalOpen(false);
       return {
-        ok: false,
-        message: 'Chave inválida. Verifique o código no formato 3DL-XXXX-XXXX-XXXX.',
+        ok: true,
+        message: 'Licença Versão Completa (Full) desbloqueada permanentemente neste dispositivo!',
       };
-    }
+    },
+    [buildPlan]
+  );
+
+  const restoreLicenseFromBackup = useCallback(async (rawKey: string): Promise<boolean> => {
+    const saved = await saveStoredLicense(rawKey);
+    if (!saved) return false;
     setLicense(saved);
-    if (buildPlan === 'dev_open') {
-      setDevPreviewPlanState('full');
-      saveDevPreviewPlan('full');
-    }
-    setUpgradeModalOpen(false);
-    return {
-      ok: true,
-      message: 'Licença Versão Completa (Full) ativada com sucesso!',
-    };
-  }, [buildPlan]);
+    return true;
+  }, []);
 
   const deactivateLicense = useCallback(() => {
     clearStoredLicense();
@@ -141,6 +168,7 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
         openUpgradeModal,
         closeUpgradeModal,
         activateLicense,
+        restoreLicenseFromBackup,
         deactivateLicense,
         setDevPreviewPlan,
       }}

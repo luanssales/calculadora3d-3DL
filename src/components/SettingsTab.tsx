@@ -858,7 +858,8 @@ export const SettingsTab: React.FC = () => {
                     Backup Offline (JSON)
                   </h2>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Inclui cadastros, histórico, Meus Dados A4 e temas personalizados.
+                    Inclui cadastros, histórico, Meus Dados A4, temas personalizados e sua chave de
+                    licença Full.
                   </p>
                 </div>
               </div>

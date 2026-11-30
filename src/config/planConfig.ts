@@ -26,12 +26,22 @@ export interface PlanPolicy {
 }
 
 /**
- * Modo padrão enquanto o app está em desenvolvimento e testes.
- * Para lançar a versão teste via build, defina VITE_APP_PLAN=free (ou use npm run build:free).
+ * MODO PADRÃO DO APLICATIVO (Ponto central de chaveamento)
+ * - 'dev_open': tudo 100% liberado para desenvolvimento e testes (com simulador de plano).
+ * - 'free':     versão teste pública com travas e tela/modal de ativação da Licença Full.
+ * - 'full':     build já compilada com tudo desbloqueado.
+ *
+ * NA HORA DO LANÇAMENTO DA VERSÃO TESTE:
+ * basta trocar 'dev_open' para 'free' abaixo (ou compilar com `npm run build:free`).
  */
-export const DEFAULT_PLAN_MODE: PlanMode = 'dev_open';
+export const DEFAULT_APP_MODE: PlanMode = 'dev_open';
+
+/** Alias de compatibilidade interna */
+export const DEFAULT_PLAN_MODE: PlanMode = DEFAULT_APP_MODE;
 
 export const UPGRADE_WHATSAPP_NUMBER = '5519992723145';
+export const UPGRADE_WHATSAPP_DIRECT_URL =
+  'https://wa.me/5519992723145?text=Ol%C3%A1!%20Quero%20adquirir%20a%20licen%C3%A7a%20Full%20da%20Calculadora%203DL.';
 
 export const PLAN_POLICIES: Record<PlanMode, PlanPolicy> = {
   dev_open: {
@@ -194,9 +204,11 @@ export function canAddToCatalog(
 }
 
 export function buildUpgradeWhatsAppUrl(feature?: PlanFeatureKey): string {
-  const focus = feature ? ` (recurso: ${FEATURE_UPGRADE_COPY[feature].title})` : '';
+  if (!feature) {
+    return UPGRADE_WHATSAPP_DIRECT_URL;
+  }
   const text = encodeURIComponent(
-    `Olá! Quero adquirir a Versão Completa (Full) da Calculadora 3DL${focus}.`
+    `Olá! Quero adquirir a licença Full da Calculadora 3DL (recurso: ${FEATURE_UPGRADE_COPY[feature].title}).`
   );
   return `https://wa.me/${UPGRADE_WHATSAPP_NUMBER}?text=${text}`;
 }

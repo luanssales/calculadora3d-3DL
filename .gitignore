@@ -26,3 +26,7 @@ desktop.ini
 .env
 .env.local
 .env.*.local
+
+# Gerador privado de chaves Full (NUNCA enviar para o GitHub)
+GERAR_CHAVE_CLIENTE.bat
+scripts/gerar-chave.mjs

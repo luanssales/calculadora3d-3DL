@@ -30,7 +30,7 @@ import { calculateBatchSummary, calculateItemPricing } from '../utils/pricing';
 import {
   exportBackupJSON,
   loadPersistedState,
-  parseBackupJSON,
+  parseBackupJSONWithLicense,
   savePersistedState,
 } from '../utils/storage';
 import { usePlan } from './PlanContext';
@@ -109,14 +109,21 @@ interface AppContextValue {
 
   // Backup JSON e Reset
   exportBackup: () => void;
-  importBackup: (jsonText: string) => boolean;
+  importBackup: (jsonText: string) => Promise<boolean>;
   resetAllDefaults: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { can, canAddFilament, canAddEquipment, openUpgradeModal } = usePlan();
+  const {
+    can,
+    canAddFilament,
+    canAddEquipment,
+    openUpgradeModal,
+    license,
+    restoreLicenseFromBackup,
+  } = usePlan();
   const [state, setState] = useState<PersistedAppState>(() => loadPersistedState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('quick');
   const [quoteA4SubTab, setQuoteA4SubTab] = useState<QuoteA4SubTab>('sheet');
@@ -801,20 +808,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       openUpgradeModal('jsonBackup');
       return;
     }
-    exportBackupJSON(state);
-    showToast('Backup JSON exportado com sucesso!');
-  }, [can, openUpgradeModal, state, showToast]);
+    exportBackupJSON(state, license);
+    showToast(
+      license
+        ? 'Backup JSON exportado com sucesso (incluindo sua licença Full)!'
+        : 'Backup JSON exportado com sucesso!'
+    );
+  }, [can, license, openUpgradeModal, state, showToast]);
 
   const importBackup = useCallback(
-    (jsonText: string): boolean => {
+    async (jsonText: string): Promise<boolean> => {
       if (!can('jsonBackup')) {
         openUpgradeModal('jsonBackup');
         return false;
       }
       try {
-        const restored = parseBackupJSON(jsonText);
+        const { state: restored, licenseKey } = parseBackupJSONWithLicense(jsonText);
         setState(restored);
-        showToast('Backup JSON importado com sucesso!');
+        const restoredLicense = licenseKey ? await restoreLicenseFromBackup(licenseKey) : false;
+        showToast(
+          restoredLicense
+            ? 'Backup JSON e licença Full restaurados com sucesso!'
+            : 'Backup JSON importado com sucesso!'
+        );
         return true;
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Erro ao importar backup.';
@@ -822,7 +838,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return false;
       }
     },
-    [can, openUpgradeModal, showToast]
+    [can, openUpgradeModal, restoreLicenseFromBackup, showToast]
   );
 
   const resetAllDefaults = useCallback(() => {

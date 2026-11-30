@@ -14,7 +14,7 @@ import type { AppThemeColors } from '../types';
 import { resolveA4Theme } from '../utils/a4Theme';
 import { APP_THEME_PRESETS } from '../utils/appTheme';
 import { OtaUpdateCard } from './OtaUpdateCard';
-import { PlanGateCard } from './PlanGate';
+import { PlanGateCard, PlanStatusCard } from './PlanGate';
 
 const COLOR_FIELDS: {
   key: keyof Pick<AppThemeColors, 'bgMain' | 'bgCard' | 'primary' | 'accent' | 'textMain'>;
@@ -55,6 +55,7 @@ export const CustomizationTab: React.FC = () => {
     return (
       <div className="space-y-6">
         <PlanGateCard feature="customThemes" />
+        <PlanStatusCard />
         <OtaUpdateCard />
       </div>
     );
@@ -449,7 +450,8 @@ export const CustomizationTab: React.FC = () => {
         </aside>
       </div>
 
-      {/* Atualização do App (OTA Android) */}
+      {/* Licença & Simulador de Plano + Atualização do App (OTA Android) */}
+      <PlanStatusCard />
       <OtaUpdateCard />
     </div>
   );

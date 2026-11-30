@@ -12,9 +12,9 @@ import {
   X,
 } from 'lucide-react';
 import {
-  buildUpgradeWhatsAppUrl,
   FEATURE_UPGRADE_COPY,
   PLAN_POLICIES,
+  UPGRADE_WHATSAPP_DIRECT_URL,
   type PlanFeatureKey,
   type PlanMode,
 } from '../config/planConfig';
@@ -76,12 +76,12 @@ export const PlanGateCard: React.FC<PlanGateCardProps> = ({ feature }) => {
         </button>
 
         <a
-          href={buildUpgradeWhatsAppUrl(feature)}
+          href={UPGRADE_WHATSAPP_DIRECT_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-whatsapp-3dl px-5"
         >
-          Falar no WhatsApp 3DL
+          Adquirir Licença Full (WhatsApp)
           <ExternalLink className="w-4 h-4" />
         </a>
       </div>
@@ -143,7 +143,7 @@ export const PlanFreeTopBar: React.FC = () => {
             onClick={() => openUpgradeModal()}
             className="btn-primary-3dl min-h-[32px] px-3 py-1 text-xs"
           >
-            Desbloquear Full
+            Desbloquear Versão Full
           </button>
           {isDevBuild && (
             <button
@@ -171,6 +171,7 @@ export const PlanUpgradeModal: React.FC = () => {
 
   const [keyInput, setKeyInput] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [activating, setActivating] = useState(false);
 
   if (!upgradeModalOpen) return null;
 
@@ -189,15 +190,21 @@ export const PlanUpgradeModal: React.FC = () => {
         ],
       };
 
-  const handleSubmitKey = (e: React.FormEvent) => {
+  const handleSubmitKey = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = activateLicense(keyInput);
-    if (res.ok) {
-      setKeyInput('');
-      setErrorMsg(null);
-      showToast(res.message, 'success');
-    } else {
-      setErrorMsg(res.message);
+    if (!keyInput.trim() || activating) return;
+    setActivating(true);
+    try {
+      const res = await activateLicense(keyInput);
+      if (res.ok) {
+        setKeyInput('');
+        setErrorMsg(null);
+        showToast(res.message, 'success');
+      } else {
+        setErrorMsg(res.message);
+      }
+    } finally {
+      setActivating(false);
     }
   };
 
@@ -206,7 +213,7 @@ export const PlanUpgradeModal: React.FC = () => {
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Desbloquear Versão Completa"
+      aria-label="Ativar Licença Full"
     >
       <div className="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-[var(--bg-card)] border border-[var(--color-accent)] rounded-t-3xl sm:rounded-2xl shadow-card overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
@@ -216,7 +223,7 @@ export const PlanUpgradeModal: React.FC = () => {
             </div>
             <div>
               <h3 className="text-base font-bold text-[var(--text-main)]">
-                Desbloquear Versão Full
+                Ativar Licença Full
               </h3>
               <p className="text-[11px] text-[var(--text-muted)]">
                 3DL — Soluções em Impressão 3D
@@ -248,42 +255,45 @@ export const PlanUpgradeModal: React.FC = () => {
             ))}
           </ul>
 
-          <a
-            href={buildUpgradeWhatsAppUrl(upgradeModalFeature ?? undefined)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-whatsapp-3dl w-full"
-          >
-            Adquirir Licença Full pelo WhatsApp
-            <ExternalLink className="w-4 h-4" />
-          </a>
-
           <form
             onSubmit={handleSubmitKey}
             className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5"
           >
             <label className="label-3dl flex items-center gap-1.5" htmlFor="license-modal-input">
               <KeyRound className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-              Já tem uma chave de licença Full?
+              Ativar Licença Full (cole sua chave offline)
             </label>
-            <div className="flex gap-2">
-              <input
-                id="license-modal-input"
-                type="text"
-                value={keyInput}
-                onChange={(e) => {
-                  setKeyInput(e.target.value);
-                  setErrorMsg(null);
-                }}
-                placeholder="3DL-XXXX-XXXX-XXXX"
-                className="input-3dl font-mono text-sm uppercase flex-1"
-              />
-              <button type="submit" className="btn-primary-3dl shrink-0">
-                Ativar
-              </button>
-            </div>
+            <input
+              id="license-modal-input"
+              type="text"
+              value={keyInput}
+              onChange={(e) => {
+                setKeyInput(e.target.value);
+                setErrorMsg(null);
+              }}
+              placeholder="3DL-XXXX-XXXX-XXXX-XXXX"
+              className="input-3dl font-mono text-sm uppercase w-full"
+            />
+            <button
+              type="submit"
+              disabled={activating || !keyInput.trim()}
+              className="btn-primary-3dl w-full disabled:opacity-60"
+            >
+              <Sparkles className="w-4 h-4" />
+              {activating ? 'Validando chave...' : 'Desbloquear Versão Full'}
+            </button>
             {errorMsg && <p className="text-xs text-red-300">{errorMsg}</p>}
           </form>
+
+          <a
+            href={UPGRADE_WHATSAPP_DIRECT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-whatsapp-3dl w-full"
+          >
+            Adquirir Licença Full (WhatsApp)
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
       </div>
     </div>
@@ -292,7 +302,6 @@ export const PlanUpgradeModal: React.FC = () => {
 
 export const PlanStatusCard: React.FC = () => {
   const {
-    buildPlan,
     effectivePlan,
     isDevBuild,
     policy,
@@ -305,23 +314,33 @@ export const PlanStatusCard: React.FC = () => {
 
   const [keyInput, setKeyInput] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [activating, setActivating] = useState(false);
 
-  const handleActivate = (e: React.FormEvent) => {
+  const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = activateLicense(keyInput);
-    if (res.ok) {
-      setKeyInput('');
-      setErrorMsg(null);
-      showToast(res.message, 'success');
-    } else {
-      setErrorMsg(res.message);
+    if (!keyInput.trim() || activating) return;
+    setActivating(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await activateLicense(keyInput);
+      if (res.ok) {
+        setKeyInput('');
+        setSuccessMsg(res.message);
+        showToast(res.message, 'success');
+      } else {
+        setErrorMsg(res.message);
+      }
+    } finally {
+      setActivating(false);
     }
   };
 
   const DEV_MODES: { mode: PlanMode; label: string }[] = [
-    { mode: 'dev_open', label: 'dev_open (Liberado)' },
-    { mode: 'free', label: 'free (Teste)' },
-    { mode: 'full', label: 'full (Completa)' },
+    { mode: 'dev_open', label: 'Dev Aberto' },
+    { mode: 'free', label: 'Free' },
+    { mode: 'full', label: 'Full' },
   ];
 
   return (
@@ -333,7 +352,7 @@ export const PlanStatusCard: React.FC = () => {
           </div>
           <div>
             <h3 className="text-base font-bold text-[var(--text-main)]">
-              Plano & Licença da Calculadora 3DL
+              Ativar Licença Full & Status do Plano
             </h3>
             <p className="text-xs text-[var(--text-muted)]">{policy.description}</p>
           </div>
@@ -359,10 +378,11 @@ export const PlanStatusCard: React.FC = () => {
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <div>
               <p className="font-semibold">
-                Chave Full ativa: <code className="font-mono">{license.key}</code>
+                Licença Full ativa: <code className="font-mono">{license.key}</code>
               </p>
               <p className="text-emerald-200/80 text-[11px]">
-                Ativada em {formatDateTime(license.activatedAt)}
+                Ativada em {formatDateTime(license.activatedAt)} • incluída automaticamente no
+                Backup JSON
               </p>
             </div>
           </div>
@@ -370,6 +390,7 @@ export const PlanStatusCard: React.FC = () => {
             type="button"
             onClick={() => {
               deactivateLicense();
+              setSuccessMsg(null);
               showToast('Chave local removida.', 'info');
             }}
             className="btn-secondary-3dl min-h-[34px] px-3 py-1 text-xs"
@@ -379,12 +400,12 @@ export const PlanStatusCard: React.FC = () => {
         </div>
       )}
 
-      {/* Formulário de ativação de chave (exibido no Free ou quando não há chave ativa) */}
-      {(effectivePlan === 'free' || (buildPlan === 'free' && !license)) && (
-        <form onSubmit={handleActivate} className="card-3dl-subtle p-4 space-y-2.5">
+      {/* Formulário de ativação de chave offline (sempre acessível quando não há chave salva) */}
+      {!license && (
+        <form onSubmit={handleActivate} className="card-3dl-subtle p-4 space-y-3">
           <label className="label-3dl flex items-center gap-1.5" htmlFor="settings-license-key">
             <KeyRound className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-            Ativar Licença Completa (Full) Offline
+            Ativar Licença Full
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
@@ -394,15 +415,35 @@ export const PlanStatusCard: React.FC = () => {
               onChange={(e) => {
                 setKeyInput(e.target.value);
                 setErrorMsg(null);
+                setSuccessMsg(null);
               }}
-              placeholder="3DL-XXXX-XXXX-XXXX"
+              placeholder="3DL-XXXX-XXXX-XXXX-XXXX"
               className="input-3dl font-mono text-sm uppercase flex-1"
             />
-            <button type="submit" className="btn-primary-3dl shrink-0">
-              Ativar Chave
+            <button
+              type="submit"
+              disabled={activating || !keyInput.trim()}
+              className="btn-primary-3dl shrink-0 disabled:opacity-60"
+            >
+              <Sparkles className="w-4 h-4" />
+              {activating ? 'Validando...' : 'Desbloquear Versão Full'}
             </button>
           </div>
           {errorMsg && <p className="text-xs text-red-300">{errorMsg}</p>}
+          {successMsg && <p className="text-xs text-emerald-300">{successMsg}</p>}
+
+          <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+            <span>Validação 100% offline — funciona na Web, Windows e Android.</span>
+            <a
+              href={UPGRADE_WHATSAPP_DIRECT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-whatsapp-3dl min-h-[36px] px-3.5 py-1.5 text-xs"
+            >
+              Adquirir Licença Full (WhatsApp)
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </form>
       )}
 
@@ -412,13 +453,12 @@ export const PlanStatusCard: React.FC = () => {
           <div className="flex items-center gap-2 text-xs">
             <Wrench className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
             <span className="font-bold text-[var(--text-main)]">
-              Simulador de Plano (exclusivo do modo dev_open)
+              Simular modo: Dev Aberto / Free / Full
             </span>
           </div>
           <p className="text-[11px] text-[var(--text-muted)]">
-            Teste em tempo real as travas da Versão Teste (<code>free</code>) e o desbloqueio{' '}
-            <code>full</code> sem sair do desenvolvimento. Em builds publicadas com{' '}
-            <code>VITE_APP_PLAN=free</code> ou <code>full</code>, este bloco não aparece.
+            Exclusivo do modo <code>dev_open</code> para testar como o cliente verá a versão{' '}
+            <code>Free</code> e o desbloqueio <code>Full</code> antes do lançamento.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {DEV_MODES.map(({ mode, label }) => {

@@ -22,9 +22,9 @@ function loadBuildMeta() {
     'https://luanssales.github.io/calculadora3d-3DL'
   ).replace(/\/+$/, '');
 
-  const rawPlan = (process.env.VITE_APP_PLAN || 'dev_open').trim().toLowerCase();
+  const rawPlan = (process.env.VITE_APP_PLAN || '').trim().toLowerCase();
   const planMode =
-    rawPlan === 'free' || rawPlan === 'full' || rawPlan === 'dev_open' ? rawPlan : 'dev_open';
+    rawPlan === 'free' || rawPlan === 'full' || rawPlan === 'dev_open' ? rawPlan : '';
 
   return {
     version: String(pkg.version || '1.0.0'),

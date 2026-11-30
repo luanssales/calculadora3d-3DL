@@ -10,6 +10,7 @@ import {
 } from '../data/defaults';
 import type { PersistedAppState } from '../types';
 import { createDefaultAppThemeState, DEFAULT_APP_THEME_COLORS } from './appTheme';
+import type { StoredLicenseRecord } from './licenseManager';
 
 export function loadPersistedState(): PersistedAppState {
   const fallback = createDefaultState();
@@ -138,10 +139,24 @@ export function mergeWithDefaults(parsed: Partial<PersistedAppState>): Persisted
   };
 }
 
-export function exportBackupJSON(state: PersistedAppState): void {
+export interface BackupPayloadWithLicense {
+  state: PersistedAppState;
+  licenseKey: string | null;
+}
+
+export function exportBackupJSON(
+  state: PersistedAppState,
+  license?: StoredLicenseRecord | null
+): void {
   const payload = {
     app: 'Calculadora 3DL',
     exportedAt: new Date().toISOString(),
+    license: license
+      ? {
+          key: license.key,
+          activatedAt: license.activatedAt,
+        }
+      : null,
     data: state,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -158,7 +173,7 @@ export function exportBackupJSON(state: PersistedAppState): void {
   URL.revokeObjectURL(url);
 }
 
-export function parseBackupJSON(rawText: string): PersistedAppState {
+export function parseBackupJSONWithLicense(rawText: string): BackupPayloadWithLicense {
   const parsed = JSON.parse(rawText);
   if (!parsed || typeof parsed !== 'object') {
     throw new Error('Arquivo JSON inválido.');
@@ -170,5 +185,19 @@ export function parseBackupJSON(rawText: string): PersistedAppState {
     throw new Error('O JSON não contém dados válidos da Calculadora 3DL.');
   }
 
-  return mergeWithDefaults(candidate as Partial<PersistedAppState>);
+  let licenseKey: string | null = null;
+  if (parsed.license && typeof parsed.license === 'object' && typeof parsed.license.key === 'string') {
+    licenseKey = parsed.license.key;
+  } else if (typeof parsed.licenseKey === 'string') {
+    licenseKey = parsed.licenseKey;
+  }
+
+  return {
+    state: mergeWithDefaults(candidate as Partial<PersistedAppState>),
+    licenseKey,
+  };
+}
+
+export function parseBackupJSON(rawText: string): PersistedAppState {
+  return parseBackupJSONWithLicense(rawText).state;
 }
