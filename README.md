@@ -1,22 +1,18 @@
-\<div align="center"\>
-
 \# 3DL — Calculadora e Precificação FDM
 
-\*\*Calcule custos reais, precifique com segurança e gere orçamentos A4 prontos para o cliente\*\*  
+\*\*Calcule custos reais, precifique com segurança e gere orçamentos A4 prontos para o cliente\*\*
 
 \*Disponível para Web, Windows e Android\*
 
-\> \*"Saber o custo exato de cada grama, minuto de máquina e taxa de venda é o que separa hobby de operação lucrativa."\*  
+\> "Saber o custo exato de cada grama, minuto de máquina e taxa de venda é o que separa hobby de operação lucrativa."  
 
 \> \*\*3DL — Soluções em Impressão 3D\*\*
-
-\</div\>
 
 \---
 
 \## Por que usar a Calculadora 3DL?
 
-Na impressão 3D FDM, errar conta de tempo de mesa, energia, depreciação da impressora ou taxa de venda faz muita gente trabalhar achando que está lucrando — ou cobrar barato demais em peças complexas. A \*\*Calculadora 3DL\*\* reúne precificação, gestão de lote e geração de orçamentos em um único lugar.
+Na impressão 3D FDM, errar conta de tempo de mesa, energia, depreciação da impressora ou taxa de venda faz muita gente trabalhar achando que está lucrando — ou cobrar barato demais em peças complexas. A \*\*Calculadora 3DL\*\* reúne precificação, gestão de lote e geração de orçamentos num único lugar.
 
 \---
 
@@ -26,9 +22,9 @@ Na impressão 3D FDM, errar conta de tempo de mesa, energia, depreciação da im
 
 \* \*\*Orçamento em Lote:\*\* organize vários itens no mesmo pedido com visão consolidada de faturamento, custo, lucro, tempo total e consumo de filamento.
 
-\* \*\*Orçamento A4 Profissional:\*\* gere propostas em formato A4 com os dados do seu estúdio/marca, QR Code no rodapé, impressão/PDF e resumo para WhatsApp — sem expor seus custos internos ao cliente.
+\* \*\*Orçamento A4 Profissional:\*\* gere propostas em formato A4 com os dados da sua marca/estúdio, QR Code no rodapé, impressão/PDF e resumo para WhatsApp — sem expor os seus custos internos ao cliente.
 
-\* \*\*Histórico e Backup:\*\* salve, busque e reutilize orçamentos anteriores, com backup e restauração de dados em JSON.
+\* \*\*Histórico e Backup:\*\* guarde, pesquise e reutilize orçamentos anteriores, com backup e restauro de dados em JSON.
 
 \* \*\*Personalização Visual:\*\* temas prontos e customização de cores para adaptar o visual à sua identidade.
 
@@ -42,15 +38,15 @@ Na impressão 3D FDM, errar conta de tempo de mesa, energia, depreciação da im
 
 \---
 
-\## Como Acessar e Baixar
+\## Como Aceder e Baixar
 
-\* \*\*Versão Web:\*\* acesse pela página do projeto no navegador.
+\* \*\*Versão Web:\*\* aceda através da página do projeto no navegador.
 
-\* \*\*Windows e Android:\*\* baixe os pacotes disponíveis na aba \*\*Releases\*\* deste repositório.
+\* \*\*Windows e Android:\*\* transfira os pacotes disponíveis na secção \*\*Releases\*\* deste repositório.
 
 \---
 
-\## Contato e Suporte
+\## Contacto e Suporte
 
 \* \*\*Marca:\*\* 3DL — Soluções em Impressão 3D
 
