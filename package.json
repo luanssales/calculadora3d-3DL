@@ -1,7 +1,7 @@
 {
   "name": "calculadora-3dl",
   "private": true,
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Calculadora e Precificação FDM - 3DL Soluções em Impressão 3D",
   "author": "Luan Sales - 3DL Soluções em Impressão 3D",
   "main": "electron/main.cjs",
