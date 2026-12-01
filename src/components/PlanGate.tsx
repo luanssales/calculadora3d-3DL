@@ -8,15 +8,13 @@ import {
   Lock,
   Shield,
   Sparkles,
-  Wrench,
+  UserCheck,
   X,
 } from 'lucide-react';
 import {
   FEATURE_UPGRADE_COPY,
-  PLAN_POLICIES,
   UPGRADE_WHATSAPP_DIRECT_URL,
   type PlanFeatureKey,
-  type PlanMode,
 } from '../config/planConfig';
 import { useApp } from '../context/AppContext';
 import { usePlan } from '../context/PlanContext';
@@ -124,7 +122,7 @@ export const PlanLockedBox: React.FC<PlanLockedBoxProps> = ({
 };
 
 export const PlanFreeTopBar: React.FC = () => {
-  const { isFree, isDevBuild, openUpgradeModal, setDevPreviewPlan } = usePlan();
+  const { isFree, openUpgradeModal } = usePlan();
   if (!isFree) return null;
 
   return (
@@ -145,15 +143,6 @@ export const PlanFreeTopBar: React.FC = () => {
           >
             Desbloquear Versão Full
           </button>
-          {isDevBuild && (
-            <button
-              type="button"
-              onClick={() => setDevPreviewPlan('dev_open')}
-              className="btn-secondary-3dl min-h-[32px] px-2.5 py-1 text-xs"
-            >
-              Voltar p/ Dev
-            </button>
-          )}
         </div>
       </div>
     </div>
@@ -170,6 +159,7 @@ export const PlanUpgradeModal: React.FC = () => {
   const { showToast } = useApp();
 
   const [keyInput, setKeyInput] = useState('');
+  const [holderInput, setHolderInput] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
 
@@ -195,9 +185,10 @@ export const PlanUpgradeModal: React.FC = () => {
     if (!keyInput.trim() || activating) return;
     setActivating(true);
     try {
-      const res = await activateLicense(keyInput);
+      const res = await activateLicense(keyInput, holderInput);
       if (res.ok) {
         setKeyInput('');
+        setHolderInput('');
         setErrorMsg(null);
         showToast(res.message, 'success');
       } else {
@@ -274,6 +265,14 @@ export const PlanUpgradeModal: React.FC = () => {
               placeholder="3DL-XXXX-XXXX-XXXX-XXXX"
               className="input-3dl font-mono text-sm uppercase w-full"
             />
+            <input
+              id="license-modal-holder"
+              type="text"
+              value={holderInput}
+              onChange={(e) => setHolderInput(e.target.value)}
+              placeholder="Nome ou estúdio licenciado (opcional)"
+              className="input-3dl text-sm w-full"
+            />
             <button
               type="submit"
               disabled={activating || !keyInput.trim()}
@@ -303,16 +302,15 @@ export const PlanUpgradeModal: React.FC = () => {
 export const PlanStatusCard: React.FC = () => {
   const {
     effectivePlan,
-    isDevBuild,
     policy,
     license,
     activateLicense,
     deactivateLicense,
-    setDevPreviewPlan,
   } = usePlan();
   const { showToast } = useApp();
 
   const [keyInput, setKeyInput] = useState('');
+  const [holderInput, setHolderInput] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
@@ -324,9 +322,10 @@ export const PlanStatusCard: React.FC = () => {
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
-      const res = await activateLicense(keyInput);
+      const res = await activateLicense(keyInput, holderInput);
       if (res.ok) {
         setKeyInput('');
+        setHolderInput('');
         setSuccessMsg(res.message);
         showToast(res.message, 'success');
       } else {
@@ -337,12 +336,6 @@ export const PlanStatusCard: React.FC = () => {
     }
   };
 
-  const DEV_MODES: { mode: PlanMode; label: string }[] = [
-    { mode: 'dev_open', label: 'Dev Aberto' },
-    { mode: 'free', label: 'Free' },
-    { mode: 'full', label: 'Full' },
-  ];
-
   return (
     <section className="card-3dl p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -351,9 +344,7 @@ export const PlanStatusCard: React.FC = () => {
             <Shield className="w-5 h-5 text-[var(--color-accent-soft)]" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[var(--text-main)]">
-              Ativar Licença Full & Status do Plano
-            </h3>
+            <h3 className="text-base font-bold text-[var(--text-main)]">Licença 3DL</h3>
             <p className="text-xs text-[var(--text-muted)]">{policy.description}</p>
           </div>
         </div>
@@ -362,52 +353,68 @@ export const PlanStatusCard: React.FC = () => {
           className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
             effectivePlan === 'free'
               ? 'bg-amber-500/20 text-amber-200 border-amber-400/40'
-              : effectivePlan === 'full'
-                ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
-                : 'bg-[var(--primary-soft-bg)] text-[var(--color-accent-soft)] border-[var(--color-accent)]'
+              : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
           }`}
         >
           {policy.label}
         </span>
       </div>
 
-      {/* Licença local ativa */}
-      {license && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-100 text-xs">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div>
-              <p className="font-semibold">
-                Licença Full ativa: <code className="font-mono">{license.key}</code>
-              </p>
-              <p className="text-emerald-200/80 text-[11px]">
-                Ativada em {formatDateTime(license.activatedAt)} • incluída automaticamente no
-                Backup JSON
-              </p>
+      {/* Licença Full ativa */}
+      {effectivePlan === 'full' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-100 text-xs">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <div className="space-y-1 min-w-0">
+              <p className="font-bold text-sm text-emerald-100">Licença Full Ativa</p>
+              {license?.holder && (
+                <p className="inline-flex items-center gap-1.5 text-emerald-100 font-medium">
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                  Licenciado para: <strong>{license.holder}</strong>
+                </p>
+              )}
+              {license ? (
+                <>
+                  <p className="text-emerald-100/90">
+                    Chave: <code className="font-mono">{license.key}</code>
+                  </p>
+                  <p className="text-emerald-200/80 text-[11px]">
+                    Ativada em {formatDateTime(license.activatedAt)} • incluída automaticamente no
+                    Backup JSON
+                  </p>
+                </>
+              ) : (
+                <p className="text-emerald-200/85 text-[11px]">
+                  Todos os recursos da Versão Completa (Full) estão desbloqueados neste aplicativo.
+                </p>
+              )}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              deactivateLicense();
-              setSuccessMsg(null);
-              showToast('Chave local removida.', 'info');
-            }}
-            className="btn-secondary-3dl min-h-[34px] px-3 py-1 text-xs"
-          >
-            Remover chave
-          </button>
+
+          {license && (
+            <button
+              type="button"
+              onClick={() => {
+                deactivateLicense();
+                setSuccessMsg(null);
+                showToast('Chave removida deste dispositivo.', 'info');
+              }}
+              className="btn-secondary-3dl min-h-[34px] px-3 py-1 text-xs shrink-0"
+            >
+              Remover chave
+            </button>
+          )}
         </div>
       )}
 
-      {/* Formulário de ativação de chave offline (sempre acessível quando não há chave salva) */}
-      {!license && (
+      {/* Formulário de ativação de chave offline (exibido no modo Free) */}
+      {effectivePlan === 'free' && (
         <form onSubmit={handleActivate} className="card-3dl-subtle p-4 space-y-3">
           <label className="label-3dl flex items-center gap-1.5" htmlFor="settings-license-key">
             <KeyRound className="w-3.5 h-3.5 text-[var(--color-accent)]" />
             Ativar Licença Full
           </label>
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input
               id="settings-license-key"
               type="text"
@@ -418,69 +425,46 @@ export const PlanStatusCard: React.FC = () => {
                 setSuccessMsg(null);
               }}
               placeholder="3DL-XXXX-XXXX-XXXX-XXXX"
-              className="input-3dl font-mono text-sm uppercase flex-1"
+              className="input-3dl font-mono text-sm uppercase sm:col-span-7"
             />
+            <input
+              id="settings-license-holder"
+              type="text"
+              value={holderInput}
+              onChange={(e) => setHolderInput(e.target.value)}
+              placeholder="Nome ou estúdio (opcional)"
+              className="input-3dl text-sm sm:col-span-5"
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <button
               type="submit"
               disabled={activating || !keyInput.trim()}
-              className="btn-primary-3dl shrink-0 disabled:opacity-60"
+              className="btn-primary-3dl flex-1 disabled:opacity-60"
             >
               <Sparkles className="w-4 h-4" />
-              {activating ? 'Validando...' : 'Desbloquear Versão Full'}
+              {activating ? 'Validando chave...' : 'Desbloquear Versão Full'}
             </button>
-          </div>
-          {errorMsg && <p className="text-xs text-red-300">{errorMsg}</p>}
-          {successMsg && <p className="text-xs text-emerald-300">{successMsg}</p>}
 
-          <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-            <span>Validação 100% offline — funciona na Web, Windows e Android.</span>
             <a
               href={UPGRADE_WHATSAPP_DIRECT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-whatsapp-3dl min-h-[36px] px-3.5 py-1.5 text-xs"
+              className="btn-whatsapp-3dl flex-1"
             >
               Adquirir Licença Full (WhatsApp)
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-4 h-4" />
             </a>
           </div>
-        </form>
-      )}
 
-      {/* Simulador exclusivo de builds dev_open (nunca exibido em builds free ou full) */}
-      {isDevBuild && (
-        <div className="card-3dl-subtle p-4 space-y-3 border-dashed border-[var(--border-strong)]">
-          <div className="flex items-center gap-2 text-xs">
-            <Wrench className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
-            <span className="font-bold text-[var(--text-main)]">
-              Simular modo: Dev Aberto / Free / Full
-            </span>
-          </div>
+          {errorMsg && <p className="text-xs text-red-300">{errorMsg}</p>}
+          {successMsg && <p className="text-xs text-emerald-300">{successMsg}</p>}
+
           <p className="text-[11px] text-[var(--text-muted)]">
-            Exclusivo do modo <code>dev_open</code> para testar como o cliente verá a versão{' '}
-            <code>Free</code> e o desbloqueio <code>Full</code> antes do lançamento.
+            Validação 100% offline via HMAC-SHA256 — funciona na Web, Windows e Android.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {DEV_MODES.map(({ mode, label }) => {
-              const active = effectivePlan === mode;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => {
-                    setDevPreviewPlan(mode);
-                    showToast(`Modo simulado: ${PLAN_POLICIES[mode].label}`, 'info');
-                  }}
-                  className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    active ? 'pill-active' : 'pill-inactive'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        </form>
       )}
     </section>
   );

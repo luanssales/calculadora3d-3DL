@@ -3,11 +3,14 @@ import { DEFAULT_APP_MODE, isValidPlanMode, type PlanMode } from '../config/plan
 export interface StoredLicenseRecord {
   key: string;
   activatedAt: string;
+  holder?: string;
 }
 
 export const LICENSE_STORAGE_KEY = 'calculadora_3dl_license_v2';
-const LEGACY_LICENSE_STORAGE_KEY = 'calculadora_3dl_license_v1';
-const DEV_PREVIEW_STORAGE_KEY = 'calculadora_3dl_dev_preview_plan_v1';
+const LEGACY_KEYS_TO_PURGE = [
+  'calculadora_3dl_license_v1',
+  'calculadora_3dl_dev_preview_plan_v1',
+];
 
 /**
  * Alfabeto Crockford Base32 (32 caracteres sem I, L, O, U para evitar erros de digitação).
@@ -281,19 +284,26 @@ export function getBuildPlanMode(): PlanMode {
 
 export function loadStoredLicense(): StoredLicenseRecord | null {
   try {
-    // Limpa formato antigo incompatível (v1) se existir
-    if (localStorage.getItem(LEGACY_LICENSE_STORAGE_KEY)) {
-      localStorage.removeItem(LEGACY_LICENSE_STORAGE_KEY);
+    // Limpa chaves legadas e qualquer resquício antigo de simulação do localStorage
+    for (const obsoleteKey of LEGACY_KEYS_TO_PURGE) {
+      if (localStorage.getItem(obsoleteKey) !== null) {
+        localStorage.removeItem(obsoleteKey);
+      }
     }
 
     const raw = localStorage.getItem(LICENSE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredLicenseRecord>;
     if (typeof parsed.key === 'string' && validateLicenseKeySync(parsed.key)) {
+      const holder =
+        typeof parsed.holder === 'string' && parsed.holder.trim()
+          ? parsed.holder.trim()
+          : undefined;
       return {
         key: normalizeLicenseKey(parsed.key),
         activatedAt:
           typeof parsed.activatedAt === 'string' ? parsed.activatedAt : new Date().toISOString(),
+        ...(holder ? { holder } : {}),
       };
     }
   } catch {
@@ -302,13 +312,18 @@ export function loadStoredLicense(): StoredLicenseRecord | null {
   return null;
 }
 
-export async function saveStoredLicense(rawKey: string): Promise<StoredLicenseRecord | null> {
+export async function saveStoredLicense(
+  rawKey: string,
+  rawHolder?: string
+): Promise<StoredLicenseRecord | null> {
   const valid = await validateLicenseKey(rawKey);
   if (!valid) return null;
 
+  const holder = typeof rawHolder === 'string' && rawHolder.trim() ? rawHolder.trim() : undefined;
   const record: StoredLicenseRecord = {
     key: normalizeLicenseKey(rawKey),
     activatedAt: new Date().toISOString(),
+    ...(holder ? { holder } : {}),
   };
   try {
     localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(record));
@@ -326,39 +341,11 @@ export function clearStoredLicense(): void {
   }
 }
 
-export function loadDevPreviewPlan(): PlanMode | null {
-  if (getBuildPlanMode() !== 'dev_open') return null;
-  try {
-    const raw = localStorage.getItem(DEV_PREVIEW_STORAGE_KEY);
-    if (isValidPlanMode(raw)) return raw;
-  } catch {
-    // Ignora erros de storage
-  }
-  return null;
-}
-
-export function saveDevPreviewPlan(mode: PlanMode | null): void {
-  if (getBuildPlanMode() !== 'dev_open') return;
-  try {
-    if (!mode || mode === 'dev_open') {
-      localStorage.removeItem(DEV_PREVIEW_STORAGE_KEY);
-    } else {
-      localStorage.setItem(DEV_PREVIEW_STORAGE_KEY, mode);
-    }
-  } catch {
-    // Ignora erros de storage
-  }
-}
-
 export function resolveEffectivePlan(params: {
   buildPlan: PlanMode;
   hasValidLicense: boolean;
-  devPreviewPlan: PlanMode | null;
 }): PlanMode {
-  const { buildPlan, hasValidLicense, devPreviewPlan } = params;
-  if (buildPlan === 'dev_open') {
-    return devPreviewPlan ?? 'dev_open';
-  }
+  const { buildPlan, hasValidLicense } = params;
   if (buildPlan === 'full') {
     return 'full';
   }

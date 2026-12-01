@@ -23,8 +23,7 @@ function loadBuildMeta() {
   ).replace(/\/+$/, '');
 
   const rawPlan = (process.env.VITE_APP_PLAN || '').trim().toLowerCase();
-  const planMode =
-    rawPlan === 'free' || rawPlan === 'full' || rawPlan === 'dev_open' ? rawPlan : '';
+  const planMode = rawPlan === 'free' || rawPlan === 'full' ? rawPlan : '';
 
   return {
     version: String(pkg.version || '1.0.0'),

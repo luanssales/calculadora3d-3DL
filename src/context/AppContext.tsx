@@ -823,9 +823,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return false;
       }
       try {
-        const { state: restored, licenseKey } = parseBackupJSONWithLicense(jsonText);
+        const { state: restored, licenseKey, licenseHolder } = parseBackupJSONWithLicense(jsonText);
         setState(restored);
-        const restoredLicense = licenseKey ? await restoreLicenseFromBackup(licenseKey) : false;
+        const restoredLicense = licenseKey
+          ? await restoreLicenseFromBackup(licenseKey, licenseHolder ?? undefined)
+          : false;
         showToast(
           restoredLicense
             ? 'Backup JSON e licença Full restaurados com sucesso!'

@@ -142,6 +142,7 @@ export function mergeWithDefaults(parsed: Partial<PersistedAppState>): Persisted
 export interface BackupPayloadWithLicense {
   state: PersistedAppState;
   licenseKey: string | null;
+  licenseHolder: string | null;
 }
 
 export function exportBackupJSON(
@@ -155,6 +156,7 @@ export function exportBackupJSON(
       ? {
           key: license.key,
           activatedAt: license.activatedAt,
+          ...(license.holder ? { holder: license.holder } : {}),
         }
       : null,
     data: state,
@@ -186,8 +188,12 @@ export function parseBackupJSONWithLicense(rawText: string): BackupPayloadWithLi
   }
 
   let licenseKey: string | null = null;
+  let licenseHolder: string | null = null;
   if (parsed.license && typeof parsed.license === 'object' && typeof parsed.license.key === 'string') {
     licenseKey = parsed.license.key;
+    if (typeof parsed.license.holder === 'string' && parsed.license.holder.trim()) {
+      licenseHolder = parsed.license.holder.trim();
+    }
   } else if (typeof parsed.licenseKey === 'string') {
     licenseKey = parsed.licenseKey;
   }
@@ -195,6 +201,7 @@ export function parseBackupJSONWithLicense(rawText: string): BackupPayloadWithLi
   return {
     state: mergeWithDefaults(candidate as Partial<PersistedAppState>),
     licenseKey,
+    licenseHolder,
   };
 }
 

@@ -1,4 +1,4 @@
-export type PlanMode = 'dev_open' | 'free' | 'full';
+export type PlanMode = 'free' | 'full';
 
 export type PlanFeatureKey =
   | 'quickBasicCalc'
@@ -26,15 +26,11 @@ export interface PlanPolicy {
 }
 
 /**
- * MODO PADRÃO DO APLICATIVO (Ponto central de chaveamento)
- * - 'dev_open': tudo 100% liberado para desenvolvimento e testes (com simulador de plano).
- * - 'free':     versão teste pública com travas e tela/modal de ativação da Licença Full.
- * - 'full':     build já compilada com tudo desbloqueado.
- *
- * NA HORA DO LANÇAMENTO DA VERSÃO TESTE:
- * basta trocar 'dev_open' para 'free' abaixo (ou compilar com `npm run build:free`).
+ * Modo comercial definitivo da Calculadora 3DL:
+ * - 'free': versão teste padrão ao abrir pela primeira vez (desbloqueia para 'full' com chave válida).
+ * - 'full': desbloqueado permanentemente no dispositivo após ativação de chave HMAC-SHA256 válida.
  */
-export const DEFAULT_APP_MODE: PlanMode = 'dev_open';
+export const DEFAULT_APP_MODE: PlanMode = 'free';
 
 /** Alias de compatibilidade interna */
 export const DEFAULT_PLAN_MODE: PlanMode = DEFAULT_APP_MODE;
@@ -44,32 +40,12 @@ export const UPGRADE_WHATSAPP_DIRECT_URL =
   'https://wa.me/5519992723145?text=Ol%C3%A1!%20Quero%20adquirir%20a%20licen%C3%A7a%20Full%20da%20Calculadora%203DL.';
 
 export const PLAN_POLICIES: Record<PlanMode, PlanPolicy> = {
-  dev_open: {
-    mode: 'dev_open',
-    label: 'Desenvolvimento (Aberto)',
-    shortBadge: 'DEV',
-    description: 'Todos os recursos liberados para desenvolvimento e testes.',
-    features: {
-      quickBasicCalc: true,
-      unlimitedCatalog: true,
-      batchQuotes: true,
-      quoteA4WhiteLabel: true,
-      advancedPricingRules: true,
-      customThemes: true,
-      jsonBackup: true,
-    },
-    limits: {
-      maxFilaments: null,
-      maxEquipments: null,
-    },
-  },
-
   free: {
     mode: 'free',
     label: 'Versão Teste (Free)',
     shortBadge: 'FREE',
     description:
-      'Cálculo unitário básico liberado com limite de cadastros. Faça upgrade para o plano Full para liberar todos os recursos.',
+      'Cálculo unitário básico liberado com limite de cadastros. Ative sua licença Full para liberar todos os recursos.',
     features: {
       quickBasicCalc: true,
       unlimitedCatalog: false,
@@ -87,7 +63,7 @@ export const PLAN_POLICIES: Record<PlanMode, PlanPolicy> = {
 
   full: {
     mode: 'full',
-    label: 'Versão Completa (Full)',
+    label: 'Licença Full Ativa',
     shortBadge: 'FULL',
     description: 'Licença completa ativa com todos os módulos e cadastros ilimitados.',
     features: {
@@ -172,20 +148,20 @@ export const FEATURE_UPGRADE_COPY: Record<PlanFeatureKey, FeatureUpgradeCopy> = 
   jsonBackup: {
     title: 'Backup e Restauração Completa em JSON',
     summary:
-      'Exporte e restaure todos os seus filamentos, impressoras, histórico, dados A4 e temas personalizados em um único arquivo JSON.',
+      'Exporte e restaure todos os seus filamentos, impressoras, histórico, dados A4, temas personalizados e sua licença Full em um único arquivo JSON.',
     bullets: [
-      'Transfira todos os seus dados entre celular e PC em segundos',
+      'Transfira todos os seus dados e sua licença Full entre celular e PC em segundos',
       'Mantenha cópias de segurança offline dos seus cadastros e orçamentos',
     ],
   },
 };
 
 export function isValidPlanMode(value: unknown): value is PlanMode {
-  return value === 'dev_open' || value === 'free' || value === 'full';
+  return value === 'free' || value === 'full';
 }
 
 export function getPlanPolicy(mode: PlanMode): PlanPolicy {
-  return PLAN_POLICIES[mode] ?? PLAN_POLICIES.dev_open;
+  return PLAN_POLICIES[mode] ?? PLAN_POLICIES.free;
 }
 
 export function isFeatureAllowed(mode: PlanMode, feature: PlanFeatureKey): boolean {

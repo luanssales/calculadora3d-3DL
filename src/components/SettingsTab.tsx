@@ -185,7 +185,7 @@ export const SettingsTab: React.FC = () => {
           : `Equipamentos (${state.equipments.length})`,
       icon: Cpu,
     },
-    { id: 'company', label: '3DL, Plano, Backup & OTA', icon: Building2 },
+    { id: 'company', label: '3DL, Licença, Backup & OTA', icon: Building2 },
   ];
 
   const previewAutoDep =

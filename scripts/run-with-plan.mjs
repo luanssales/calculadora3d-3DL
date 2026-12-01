@@ -1,10 +1,10 @@
 import { execSync } from 'node:child_process';
 
 const [planArg, scriptArg = 'build'] = process.argv.slice(2);
-const allowedPlans = new Set(['dev_open', 'free', 'full']);
+const allowedPlans = new Set(['free', 'full']);
 
 if (!allowedPlans.has(planArg)) {
-  console.error('Uso: node scripts/run-with-plan.mjs <dev_open|free|full> [scriptNpm]');
+  console.error('Uso: node scripts/run-with-plan.mjs <free|full> [scriptNpm]');
   process.exit(1);
 }
 

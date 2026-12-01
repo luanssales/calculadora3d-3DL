@@ -23,6 +23,7 @@ import {
   canAddToCatalog,
   DEFAULT_APP_MODE,
   isFeatureAllowed,
+  isValidPlanMode,
   PLAN_POLICIES,
   UPGRADE_WHATSAPP_DIRECT_URL,
   type PlanFeatureKey,
@@ -38,17 +39,18 @@ const ALL_FEATURES: PlanFeatureKey[] = [
   'jsonBackup',
 ];
 
-describe('Controle de Planos e Licença HMAC-SHA256 — Calculadora 3DL', () => {
-  it('mantém DEFAULT_APP_MODE em dev_open e libera 100% dos recursos em dev_open e full', () => {
-    expect(DEFAULT_APP_MODE).toBe('dev_open');
+describe('Modo Comercial & Licença HMAC-SHA256 — Calculadora 3DL', () => {
+  it('usa free como modo comercial padrão e não expõe dev_open em produção', () => {
+    expect(DEFAULT_APP_MODE).toBe('free');
+    expect(isValidPlanMode('free')).toBe(true);
+    expect(isValidPlanMode('full')).toBe(true);
+    expect(isValidPlanMode('dev_open')).toBe(false);
 
-    for (const mode of ['dev_open', 'full'] as const) {
-      for (const feature of ALL_FEATURES) {
-        expect(isFeatureAllowed(mode, feature)).toBe(true);
-      }
-      expect(PLAN_POLICIES[mode].limits.maxFilaments).toBeNull();
-      expect(PLAN_POLICIES[mode].limits.maxEquipments).toBeNull();
+    for (const feature of ALL_FEATURES) {
+      expect(isFeatureAllowed('full', feature)).toBe(true);
     }
+    expect(PLAN_POLICIES.full.limits.maxFilaments).toBeNull();
+    expect(PLAN_POLICIES.full.limits.maxEquipments).toBeNull();
   });
 
   it('aplica exatamente as regras de bloqueio e limites da Versão Teste (free)', () => {
@@ -72,8 +74,8 @@ describe('Controle de Planos e Licença HMAC-SHA256 — Calculadora 3DL', () => 
     expect(canAddToCatalog('free', 'equipment', 1)).toBe(true);
     expect(canAddToCatalog('free', 'equipment', 2)).toBe(false);
 
-    // Sem limite no dev_open e no full
-    expect(canAddToCatalog('dev_open', 'filament', 50)).toBe(true);
+    // Sem limite no full
+    expect(canAddToCatalog('full', 'filament', 50)).toBe(true);
     expect(canAddToCatalog('full', 'equipment', 50)).toBe(true);
   });
 
@@ -154,42 +156,26 @@ describe('Controle de Planos e Licença HMAC-SHA256 — Calculadora 3DL', () => 
     expect(await validateLicenseKey('')).toBe(false);
   });
 
-  it('preserva e extrai a chave de licença embutida no backup JSON', async () => {
+  it('preserva e extrai a chave de licença e titular embutidos no backup JSON', async () => {
     const key = await generateLicenseKey('Estúdio 3DL');
     const rawBackup = JSON.stringify({
       app: 'Calculadora 3DL',
       exportedAt: new Date().toISOString(),
-      license: { key, activatedAt: '2026-11-30T12:00:00.000Z' },
+      license: { key, activatedAt: '2026-11-30T12:00:00.000Z', holder: 'Estúdio 3DL' },
       data: createDefaultState(),
     });
 
     const parsed = parseBackupJSONWithLicense(rawBackup);
     expect(parsed.licenseKey).toBe(key);
+    expect(parsed.licenseHolder).toBe('Estúdio 3DL');
     expect(await validateLicenseKey(parsed.licenseKey!)).toBe(true);
     expect(parsed.state.filaments.length).toBeGreaterThan(0);
   });
 
-  it('resolve corretamente o plano efetivo e gera link direto do WhatsApp', () => {
-    expect(
-      resolveEffectivePlan({ buildPlan: 'dev_open', hasValidLicense: false, devPreviewPlan: null })
-    ).toBe('dev_open');
-    expect(
-      resolveEffectivePlan({ buildPlan: 'dev_open', hasValidLicense: false, devPreviewPlan: 'free' })
-    ).toBe('free');
-    expect(
-      resolveEffectivePlan({ buildPlan: 'dev_open', hasValidLicense: false, devPreviewPlan: 'full' })
-    ).toBe('full');
-
-    expect(
-      resolveEffectivePlan({ buildPlan: 'free', hasValidLicense: false, devPreviewPlan: 'dev_open' })
-    ).toBe('free');
-    expect(
-      resolveEffectivePlan({ buildPlan: 'free', hasValidLicense: true, devPreviewPlan: null })
-    ).toBe('full');
-
-    expect(
-      resolveEffectivePlan({ buildPlan: 'full', hasValidLicense: false, devPreviewPlan: 'free' })
-    ).toBe('full');
+  it('resolve o plano efetivo apenas via chave válida e expõe link oficial do WhatsApp', () => {
+    expect(resolveEffectivePlan({ buildPlan: 'free', hasValidLicense: false })).toBe('free');
+    expect(resolveEffectivePlan({ buildPlan: 'free', hasValidLicense: true })).toBe('full');
+    expect(resolveEffectivePlan({ buildPlan: 'full', hasValidLicense: false })).toBe('full');
 
     expect(UPGRADE_WHATSAPP_DIRECT_URL).toBe(
       'https://wa.me/5519992723145?text=Ol%C3%A1!%20Quero%20adquirir%20a%20licen%C3%A7a%20Full%20da%20Calculadora%203DL.'

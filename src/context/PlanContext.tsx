@@ -10,10 +10,8 @@ import {
 import {
   clearStoredLicense,
   getBuildPlanMode,
-  loadDevPreviewPlan,
   loadStoredLicense,
   resolveEffectivePlan,
-  saveDevPreviewPlan,
   saveStoredLicense,
   validateLicenseKey,
   type StoredLicenseRecord,
@@ -22,8 +20,6 @@ import {
 interface PlanContextValue {
   buildPlan: PlanMode;
   effectivePlan: PlanMode;
-  devPreviewPlan: PlanMode | null;
-  isDevBuild: boolean;
   isFree: boolean;
   policy: PlanPolicy;
   license: StoredLicenseRecord | null;
@@ -34,22 +30,20 @@ interface PlanContextValue {
   upgradeModalFeature: PlanFeatureKey | null;
   openUpgradeModal: (feature?: PlanFeatureKey) => void;
   closeUpgradeModal: () => void;
-  activateLicense: (rawKey: string) => Promise<{ ok: boolean; message: string }>;
-  restoreLicenseFromBackup: (rawKey: string) => Promise<boolean>;
+  activateLicense: (
+    rawKey: string,
+    holder?: string
+  ) => Promise<{ ok: boolean; message: string }>;
+  restoreLicenseFromBackup: (rawKey: string, holder?: string) => Promise<boolean>;
   deactivateLicense: () => void;
-  setDevPreviewPlan: (mode: PlanMode) => void;
 }
 
 const PlanContext = createContext<PlanContextValue | null>(null);
 
 export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const buildPlan = useMemo(() => getBuildPlanMode(), []);
-  const isDevBuild = buildPlan === 'dev_open';
 
   const [license, setLicense] = useState<StoredLicenseRecord | null>(() => loadStoredLicense());
-  const [devPreviewPlan, setDevPreviewPlanState] = useState<PlanMode | null>(() =>
-    loadDevPreviewPlan()
-  );
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [upgradeModalFeature, setUpgradeModalFeature] = useState<PlanFeatureKey | null>(null);
 
@@ -73,9 +67,8 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
       resolveEffectivePlan({
         buildPlan,
         hasValidLicense: Boolean(license),
-        devPreviewPlan,
       }),
-    [buildPlan, license, devPreviewPlan]
+    [buildPlan, license]
   );
 
   const policy = useMemo(() => getPlanPolicy(effectivePlan), [effectivePlan]);
@@ -106,8 +99,8 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const activateLicense = useCallback(
-    async (rawKey: string): Promise<{ ok: boolean; message: string }> => {
-      const saved = await saveStoredLicense(rawKey);
+    async (rawKey: string, holder?: string): Promise<{ ok: boolean; message: string }> => {
+      const saved = await saveStoredLicense(rawKey, holder);
       if (!saved) {
         return {
           ok: false,
@@ -115,48 +108,35 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
       }
       setLicense(saved);
-      if (buildPlan === 'dev_open') {
-        setDevPreviewPlanState('full');
-        saveDevPreviewPlan('full');
-      }
       setUpgradeModalOpen(false);
       return {
         ok: true,
-        message: 'Licença Versão Completa (Full) desbloqueada permanentemente neste dispositivo!',
+        message: 'Licença Full ativada com sucesso neste dispositivo!',
       };
     },
-    [buildPlan]
+    []
   );
 
-  const restoreLicenseFromBackup = useCallback(async (rawKey: string): Promise<boolean> => {
-    const saved = await saveStoredLicense(rawKey);
-    if (!saved) return false;
-    setLicense(saved);
-    return true;
-  }, []);
+  const restoreLicenseFromBackup = useCallback(
+    async (rawKey: string, holder?: string): Promise<boolean> => {
+      const saved = await saveStoredLicense(rawKey, holder);
+      if (!saved) return false;
+      setLicense(saved);
+      return true;
+    },
+    []
+  );
 
   const deactivateLicense = useCallback(() => {
     clearStoredLicense();
     setLicense(null);
   }, []);
 
-  const setDevPreviewPlan = useCallback(
-    (mode: PlanMode) => {
-      if (!isDevBuild) return;
-      const next = mode === 'dev_open' ? null : mode;
-      setDevPreviewPlanState(next);
-      saveDevPreviewPlan(next);
-    },
-    [isDevBuild]
-  );
-
   return (
     <PlanContext.Provider
       value={{
         buildPlan,
         effectivePlan,
-        devPreviewPlan,
-        isDevBuild,
         isFree,
         policy,
         license,
@@ -170,7 +150,6 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
         activateLicense,
         restoreLicenseFromBackup,
         deactivateLicense,
-        setDevPreviewPlan,
       }}
     >
       {children}
