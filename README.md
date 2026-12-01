@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/Web%20%2F%20PWA-Acessar%20Online-8B5CF6?style=for-the-badge" alt="Acessar Web / PWA" />
   </a>
   <a href="https://github.com/luanssales/calculadora3d-3DL/releases">
-    <img src="https://img.shields.io/badge/Windows-Setup%20%26%20Portable-502098?style=for-the-badge" alt="Baixar para Windows" />
+    <img src="https://img.shields.io/badge/Windows-Portable%20(.exe)-502098?style=for-the-badge" alt="Baixar para Windows" />
   </a>
   <a href="https://github.com/luanssales/calculadora3d-3DL/releases">
     <img src="https://img.shields.io/badge/Android-Baixar%20APK-281848?style=for-the-badge" alt="Baixar APK Android" />
@@ -64,11 +64,15 @@ A **Calculadora 3DL** reúne tudo isso em uma interface rápida, limpa e intuiti
 
 ---
 
-## Como Acessar e Baixar
+## Como Testar e Adquirir a Licença Vitalícia Full
 
-- **Web / PWA (Celular ou Computador — sem instalar):** [Abrir Calculadora 3DL Online](https://luanssales.github.io/calculadora3d-3DL/)
-- **PC Windows (Instalador Setup e Versão Portable):** [Baixar na página de Releases](https://github.com/luanssales/calculadora3d-3DL/releases)
-- **Android (Aplicativo APK):** [Baixar na página de Releases](https://github.com/luanssales/calculadora3d-3DL/releases)
+1. **Teste Gratuito (Versão Free):**
+   - **Web / PWA (Celular ou Computador — sem instalar):** [Abrir Calculadora 3DL Online](https://luanssales.github.io/calculadora3d-3DL/)
+   - **Pacote de Teste (Releases):** [Acessar página de Releases](https://github.com/luanssales/calculadora3d-3DL/releases)
+2. **Desbloqueio da Versão Full (Licença Vitalícia):**
+   - A **Licença Vitalícia** funciona em modelo de **pagamento único, sem mensalidade**, com **validação 100% offline** no **Windows**, **Android** e **Web/PWA**.
+   - Para solicitar sua licença, fale diretamente pelo WhatsApp: **[Solicitar Licença Vitalícia pelo WhatsApp](https://wa.me/5519992723145)**.
+   - Após o contato e a aquisição, você recebe **os arquivos finais prontos para uso (Windows `.exe` e Android `.apk`)** junto com a **sua chave exclusiva `3DL-...`** para ativar a versão Full permanentemente.
 
 ---
 

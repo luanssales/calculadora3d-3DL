@@ -1,7 +1,7 @@
 {
-  "buildCode": 13,
+  "buildCode": 14,
   "minNativeBuildCode": 1,
   "publicBaseUrl": "https://luanssales.github.io/calculadora3d-3DL",
   "bundleUrl": "https://github.com/luanssales/calculadora3d-3DL/releases/latest/download/calculadora-3dl-ota.zip",
-  "notes": "Atualizacao automatica - 01/12/2026 11:05"
+  "notes": "Versao final"
 }
