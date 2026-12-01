@@ -46,12 +46,15 @@ export const PlanGateCard: React.FC<PlanGateCardProps> = ({ feature }) => {
       <div className="space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/40">
           <Lock className="w-3.5 h-3.5" />
-          Recurso da Versão Completa (Full)
+          Licença Vitalícia Full • Sem Mensalidade
         </span>
         <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)]">
           {copy.title}
         </h2>
         <p className="text-sm text-[var(--text-muted)] max-w-xl mx-auto">{copy.summary}</p>
+        <p className="text-xs font-medium text-[var(--color-accent-soft)]">
+          Pagamento único (sem mensalidade) • Funciona 100% offline no Windows, Android e Web.
+        </p>
       </div>
 
       <ul className="card-3dl-subtle p-4 sm:p-5 text-left space-y-2.5 max-w-xl mx-auto">
@@ -214,10 +217,10 @@ export const PlanUpgradeModal: React.FC = () => {
             </div>
             <div>
               <h3 className="text-base font-bold text-[var(--text-main)]">
-                Ativar Licença Full
+                Ativar Licença Vitalícia Full
               </h3>
               <p className="text-[11px] text-[var(--text-muted)]">
-                3DL — Soluções em Impressão 3D
+                Pagamento único (sem mensalidade) • Offline no Windows, Android e Web
               </p>
             </div>
           </div>
@@ -462,7 +465,8 @@ export const PlanStatusCard: React.FC = () => {
           {successMsg && <p className="text-xs text-emerald-300">{successMsg}</p>}
 
           <p className="text-[11px] text-[var(--text-muted)]">
-            Validação 100% offline via HMAC-SHA256 — funciona na Web, Windows e Android.
+            <strong>Licença Vitalícia (pagamento único, sem mensalidade)</strong> — validação 100%
+            offline via HMAC-SHA256 no Windows, Android e Web.
           </p>
         </form>
       )}

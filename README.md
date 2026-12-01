@@ -48,7 +48,9 @@ A **Calculadora 3DL** reúne tudo isso em uma interface rápida, limpa e intuiti
 
 ---
 
-## Versão Teste (Free) vs. Versão Completa (Full)
+## Versão Teste (Free) vs. Versão Completa (Full — Licença Vitalícia)
+
+> **Licença Vitalícia:** pagamento único, **sem mensalidade**, com ativação **100% offline** para usar no **Windows**, **Android** e **Web/PWA**.
 
 | Recurso | Versão Teste (Free) | Versão Completa (Full) |
 | :--- | :---: | :---: |
@@ -72,9 +74,9 @@ A **Calculadora 3DL** reúne tudo isso em uma interface rápida, limpa e intuiti
 
 <div align="center">
 
-<h3>Contato, Suporte & Licença Full</h3>
+<h3>Contato, Suporte & Licença Vitalícia Full</h3>
 
-<p>Dúvidas, suporte ou interesse na <strong>Versão Completa (Full)</strong>? Fale diretamente conosco:</p>
+<p>Dúvidas, suporte ou interesse na <strong>Licença Vitalícia Full</strong> (pagamento único, sem mensalidade)? Fale diretamente conosco:</p>
 
 <p>
   <a href="https://wa.me/5519992723145">

@@ -1,7 +1,7 @@
 {
   "name": "calculadora-3dl",
   "private": true,
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Calculadora e Precificação FDM - 3DL Soluções em Impressão 3D",
   "author": "Luan Sales - 3DL Soluções em Impressão 3D",
   "main": "electron/main.cjs",
@@ -53,6 +53,11 @@
   "build": {
     "appId": "br.com.trid.calculadora3dl",
     "productName": "Calculadora 3DL",
+    "compression": "maximum",
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
     "directories": {
       "output": "release"
     },
@@ -67,12 +72,6 @@
       "signAndEditExecutable": false,
       "target": [
         {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
           "target": "portable",
           "arch": [
             "x64"
@@ -82,15 +81,7 @@
       "icon": "public/logo.png"
     },
     "portable": {
-      "artifactName": "Calculadora-3DL-Portable.exe"
-    },
-    "nsis": {
-      "artifactName": "Calculadora-3DL-Setup.exe",
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Calculadora 3DL"
+      "artifactName": "Calculadora-3DL-Windows.exe"
     }
   }
 }

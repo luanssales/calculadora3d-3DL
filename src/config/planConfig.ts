@@ -45,7 +45,7 @@ export const PLAN_POLICIES: Record<PlanMode, PlanPolicy> = {
     label: 'Versão Teste (Free)',
     shortBadge: 'FREE',
     description:
-      'Cálculo unitário básico liberado com limite de cadastros. Ative sua licença Full para liberar todos os recursos.',
+      'Cálculo unitário básico liberado. Ative sua Licença Vitalícia Full (pagamento único, sem mensalidade) para usar tudo offline no Windows, Android e Web.',
     features: {
       quickBasicCalc: true,
       unlimitedCatalog: false,
@@ -63,9 +63,10 @@ export const PLAN_POLICIES: Record<PlanMode, PlanPolicy> = {
 
   full: {
     mode: 'full',
-    label: 'Licença Full Ativa',
+    label: 'Licença Vitalícia Ativa',
     shortBadge: 'FULL',
-    description: 'Licença completa ativa com todos os módulos e cadastros ilimitados.',
+    description:
+      'Licença Vitalícia (pagamento único, sem mensalidade) ativa — todos os módulos liberados 100% offline no Windows, Android e Web.',
     features: {
       quickBasicCalc: true,
       unlimitedCatalog: true,

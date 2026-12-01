@@ -19,3 +19,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Regras seguras para Capacitor e plugins (OTA / WebView) com R8 ativo
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keepclassmembers class * {
+    @com.getcapacitor.PluginMethod <methods>;
+}
+-keep class ee.forgr.capacitor_updater.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod

@@ -29,6 +29,8 @@ desktop.ini
 
 # Gerador e gerenciador privado de chaves/clientes Full (NUNCA enviar para o GitHub)
 GERAR_CHAVE_CLIENTE.bat
+scripts/GERAR_CHAVE_CLIENTE.bat
 GERENCIADOR_LICENCAS.bat
 scripts/gerar-chave.mjs
 admin-licencas/
+ENTREGA_CLIENTE/
