@@ -13,10 +13,10 @@
   <a href="https://luanssales.github.io/calculadora3d-3DL/">
     <img src="https://img.shields.io/badge/Web%20%2F%20PWA-Acessar%20Online-8B5CF6?style=for-the-badge" alt="Acessar Web / PWA" />
   </a>
-  <a href="https://github.com/luanssales/calculadora3d-3DL/releases">
+  <a href="https://github.com/luanssales/calculadora3d-3DL/releases/latest">
     <img src="https://img.shields.io/badge/Windows-Portable%20(.exe)-502098?style=for-the-badge" alt="Baixar para Windows" />
   </a>
-  <a href="https://github.com/luanssales/calculadora3d-3DL/releases">
+  <a href="https://github.com/luanssales/calculadora3d-3DL/releases/latest">
     <img src="https://img.shields.io/badge/Android-Baixar%20APK-281848?style=for-the-badge" alt="Baixar APK Android" />
   </a>
 </p>
@@ -64,15 +64,16 @@ A **Calculadora 3DL** reúne tudo isso em uma interface rápida, limpa e intuiti
 
 ---
 
-## Como Testar e Adquirir a Licença Vitalícia Full
+## Como Baixar, Testar e Ativar a Licença Vitalícia
 
-1. **Teste Gratuito (Versão Free):**
-   - **Web / PWA (Celular ou Computador — sem instalar):** [Abrir Calculadora 3DL Online](https://luanssales.github.io/calculadora3d-3DL/)
-   - **Pacote de Teste (Releases):** [Acessar página de Releases](https://github.com/luanssales/calculadora3d-3DL/releases)
-2. **Desbloqueio da Versão Full (Licença Vitalícia):**
-   - A **Licença Vitalícia** funciona em modelo de **pagamento único, sem mensalidade**, com **validação 100% offline** no **Windows**, **Android** e **Web/PWA**.
-   - Para solicitar sua licença, fale diretamente pelo WhatsApp: **[Solicitar Licença Vitalícia pelo WhatsApp](https://wa.me/5519992723145)**.
-   - Após o contato e a aquisição, você recebe **os arquivos finais prontos para uso (Windows `.exe` e Android `.apk`)** junto com a **sua chave exclusiva `3DL-...`** para ativar a versão Full permanentemente.
+1. **Baixe e Teste Gratuitamente (Modo Free):**
+   - **Última Versão Oficial (Página de Downloads):** [Abrir Última Release no GitHub](https://github.com/luanssales/calculadora3d-3DL/releases/latest)
+   - **PC Windows (Portable — abrir sem instalar):** baixe `Calculadora-3DL-Windows.exe` na [última Release](https://github.com/luanssales/calculadora3d-3DL/releases/latest/download/Calculadora-3DL-Windows.exe)
+   - **Celular Android (APK instalável):** baixe `Calculadora-3DL-Android.apk` na [última Release](https://github.com/luanssales/calculadora3d-3DL/releases/latest/download/Calculadora-3DL-Android.apk)
+   - **Web / PWA (direto no navegador):** [Abrir Calculadora 3DL Online](https://luanssales.github.io/calculadora3d-3DL/)
+2. **Desbloqueie a Versão Completa (Licença Vitalícia Full):**
+   - Basta baixar o `Calculadora-3DL-Windows.exe` (PC) ou o `Calculadora-3DL-Android.apk` (celular) acima para testar gratuitamente no modo **Free**.
+   - Quando quiser liberar todos os recursos (**pagamento único, sem mensalidade e 100% offline**), solicite sua chave exclusiva `3DL-...` pelo WhatsApp: **[Adquirir Licença Vitalícia pelo WhatsApp](https://wa.me/5519992723145)** e ative dentro do próprio aplicativo em segundos.
 
 ---
 

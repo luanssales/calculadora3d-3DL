@@ -1,7 +1,7 @@
 {
   "name": "calculadora-3dl",
   "private": true,
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "Calculadora e Precificação FDM - 3DL Soluções em Impressão 3D",
   "author": "Luan Sales - 3DL Soluções em Impressão 3D",
   "main": "electron/main.cjs",
@@ -14,6 +14,7 @@
     "build:ota:bump": "node scripts/generate-ota-package.mjs --bump",
     "preview": "vite preview",
     "test": "vitest run",
+    "generate:icons": "node scripts/generate-icons.mjs",
     "postinstall": "node scripts/fix-android-proguard.mjs",
     "fix:android-proguard": "node scripts/fix-android-proguard.mjs",
     "build:android": "node scripts/fix-android-proguard.mjs && npm run build && npx cap sync android",
@@ -66,6 +67,7 @@
       "!dist/ota/**",
       "!dist/version.json",
       "electron/**/*",
+      "assets/icon.ico",
       "package.json"
     ],
     "win": {
@@ -78,7 +80,7 @@
           ]
         }
       ],
-      "icon": "public/logo.png"
+      "icon": "assets/icon.ico"
     },
     "portable": {
       "artifactName": "Calculadora-3DL-Windows.exe"

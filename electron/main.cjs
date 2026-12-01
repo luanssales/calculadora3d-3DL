@@ -9,7 +9,7 @@ function createWindow() {
     minHeight: 640,
     backgroundColor: '#181030',
     title: '3DL — Calculadora de Precificação FDM',
-    icon: path.join(__dirname, '..', 'dist', 'logo.png'),
+    icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

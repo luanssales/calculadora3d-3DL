@@ -9,12 +9,21 @@ echo   3DL — GERADOR DE BUILDS DE ENTREGA (LICENCA VITALICIA)
 echo ==============================================================
 echo.
 
-echo [1/3] Fechando instancia aberta da Calculadora 3DL (se houver)...
+echo [1/4] Fechando instancia aberta da Calculadora 3DL (se houver)...
 taskkill /F /IM "Calculadora 3DL.exe" >nul 2>nul
 taskkill /F /IM "Calculadora-3DL-Windows.exe" >nul 2>nul
 
-echo [2/3] Compilando Windows Portable otimizado (compression: maximum)...
-call npm run build:desktop
+echo [2/4] Atualizando icones 3DL (Web, Windows .ico e Android mipmap)...
+call npm.cmd run generate:icons
+if %errorlevel% neq 0 (
+  echo.
+  echo [ERRO] Falha ao gerar os icones 3DL.
+  pause
+  exit /b 1
+)
+
+echo [3/4] Compilando Windows Portable otimizado (compression: maximum)...
+call npm.cmd run build:desktop
 if %errorlevel% neq 0 (
   echo.
   echo [ERRO] Falha ao compilar a versao Windows Portable.
@@ -22,8 +31,21 @@ if %errorlevel% neq 0 (
   exit /b 1
 )
 
+if exist "C:\Program Files\Android\Android Studio\jbr\bin\java.exe" (
+  echo.
+  echo [3b/4] Android Studio detectado — compilando APK Release assinado...
+  set "JAVA_HOME=C:\Program Files\Android\Android Studio\jbr"
+  set "PATH=%JAVA_HOME%\bin;%PATH%"
+  call npm.cmd run build:android
+  if %errorlevel% equ 0 (
+    pushd "android"
+    call gradlew.bat assembleRelease --no-daemon
+    popd
+  )
+)
+
 echo.
-echo [3/3] Organizando arquivos finais em ENTREGA_CLIENTE\ ...
+echo [4/4] Organizando arquivos finais em ENTREGA_CLIENTE\ ...
 if not exist "ENTREGA_CLIENTE" mkdir "ENTREGA_CLIENTE"
 
 if exist "release\Calculadora-3DL-Windows.exe" (

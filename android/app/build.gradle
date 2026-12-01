@@ -1,4 +1,14 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
+
+def pkgFile = rootProject.file('../package.json')
+def otaFile = rootProject.file('../ota.config.json')
+def pkgJson = pkgFile.exists() ? new JsonSlurper().parse(pkgFile) : [version: '1.0.0']
+def otaJson = otaFile.exists() ? new JsonSlurper().parse(otaFile) : [buildCode: 1]
+
+def customKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+def hasCustomKeystore = customKeystorePath != null && !customKeystorePath.trim().isEmpty() && file(customKeystorePath).exists()
 
 android {
     namespace "br.com.trid.calculadora3dl"
@@ -7,8 +17,8 @@ android {
         applicationId "br.com.trid.calculadora3dl"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode((otaJson.buildCode ?: 1) as Integer)
+        versionName((pkgJson.version ?: "1.0.0") as String)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +26,20 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        releaseCustom {
+            if (hasCustomKeystore) {
+                storeFile file(customKeystorePath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: ""
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
     buildTypes {
         release {
+            // Usa keystore de release customizada (se configurada via Secret) ou assinatura padrao instalavel
+            signingConfig hasCustomKeystore ? signingConfigs.releaseCustom : signingConfigs.debug
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

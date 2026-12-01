@@ -1,0 +1,3 @@
+# Garante que scripts .bat sempre usem CRLF no Windows e gradlew sempre use LF no Linux
+*.bat text eol=crlf
+android/gradlew text eol=lf

@@ -19,7 +19,13 @@ if "%COMMIT_MSG%"=="" (
 )
 
 echo.
-echo [1/4] Incrementando versao e gerando pacote OTA (npm run build:ota:bump)...
+echo [1/4] Atualizando icones 3DL, incrementando versao e gerando pacote OTA...
+call npm.cmd run generate:icons
+if errorlevel 1 (
+    echo [ERRO] Falha ao atualizar os icones 3DL. Processo cancelado.
+    pause
+    exit /b 1
+)
 call npm.cmd run build:ota:bump -- "--notes=%COMMIT_MSG%"
 if errorlevel 1 (
     echo.
@@ -29,14 +35,13 @@ if errorlevel 1 (
     exit /b 1
 )
 
+for /f "delims=" %%v in ('node -p "require('./package.json').version"') do set "APP_VER=%%v"
+set "RELEASE_TAG=v%APP_VER%"
+
 echo.
-echo [2/4] Gerando Instalador (.exe) e Portable (.exe)...
-tasklist /FI "IMAGENAME eq Calculadora 3DL.exe" 2>nul | find /I "Calculadora 3DL.exe" >nul
-if not errorlevel 1 (
-    echo       Fechando janela aberta da Calculadora 3DL para liberar a pasta release\...
-    taskkill /F /IM "Calculadora 3DL.exe" >nul 2>&1
-    timeout /t 1 /nobreak >nul
-)
+echo [2/4] Gerando Windows Portable (.exe) otimizado e atualizando ENTREGA_CLIENTE\...
+taskkill /F /IM "Calculadora 3DL.exe" >nul 2>&1
+taskkill /F /IM "Calculadora-3DL-Windows.exe" >nul 2>&1
 call npm.cmd run build:desktop
 if errorlevel 1 (
     echo.
@@ -44,6 +49,10 @@ if errorlevel 1 (
     echo.
     pause
     exit /b 1
+)
+if not exist "ENTREGA_CLIENTE" mkdir "ENTREGA_CLIENTE"
+if exist "release\Calculadora-3DL-Windows.exe" (
+    copy /Y "release\Calculadora-3DL-Windows.exe" "ENTREGA_CLIENTE\Calculadora-3DL-Windows.exe" >nul
 )
 
 echo.
@@ -77,7 +86,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo [4/4] Enviando para o GitHub (branch main)...
+echo [4/4] Enviando para o GitHub (branch main + tag %RELEASE_TAG%)...
 git push origin main
 if errorlevel 1 (
     echo.
@@ -88,18 +97,29 @@ if errorlevel 1 (
     exit /b 1
 )
 
+git tag -f "%RELEASE_TAG%"
+git push origin "%RELEASE_TAG%" --force
+if errorlevel 1 (
+    echo.
+    echo [ERRO] Falha ao enviar a tag %RELEASE_TAG% para disparar a Release no GitHub.
+    echo.
+    pause
+    exit /b 1
+)
+
 echo.
 echo ============================================================
 echo   SUCESSO! TUDO ATUALIZADO E PUBLICACAO AUTOMATICA DISPARADA!
 echo ============================================================
-echo   - Pacote OTA : release\calculadora-3dl-ota.zip
-echo   - Manifesto  : public\version.json (e dist\version.json)
-echo   - Instalador : release\Calculadora-3DL-Setup.exe
-echo   - Portable   : release\Calculadora-3DL-Portable.exe
-echo   - Commit     : %COMMIT_MSG%
+echo   - Versao / Tag : %RELEASE_TAG%
+echo   - Pacote OTA   : release\calculadora-3dl-ota.zip
+echo   - Manifesto    : public\version.json (e dist\version.json)
+echo   - Windows      : ENTREGA_CLIENTE\Calculadora-3DL-Windows.exe
+echo   - Commit       : %COMMIT_MSG%
 echo   - GitHub Pages : https://luanssales.github.io/calculadora3d-3DL/
-echo   - GitHub Action: ota-release.yml publica calculadora-3dl-ota.zip
-echo                    automaticamente na Release mais recente (~1 min)
+echo   - Release Auto : https://github.com/luanssales/calculadora3d-3DL/releases/latest
+echo                    (anexa automaticamente calculadora-3dl-ota.zip,
+echo                     Calculadora-3DL-Windows.exe e Calculadora-3DL-Android.apk)
 echo ============================================================
 echo.
 pause

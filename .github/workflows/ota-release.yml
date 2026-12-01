@@ -1,22 +1,22 @@
-name: Publicar Pacote OTA na GitHub Release
+name: Publicar Release Oficial 3DL (OTA + Windows + Android)
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - public/version.json
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: ota-release
+  group: release-3dl-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish-ota:
+  # 1) Pacote OTA determinístico (calculadora-3dl-ota.zip + version.json)
+  build-ota:
+    name: Build Pacote OTA (Web Bundle)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do repositorio
@@ -34,40 +34,217 @@ jobs:
       - name: Gerar pacote OTA deterministico (release/calculadora-3dl-ota.zip)
         run: npm run build:ota
 
-      - name: Ler versao e notas do version.json
+      - name: Enviar artefato OTA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ota-bundle
+          path: |
+            release/calculadora-3dl-ota.zip
+            dist/version.json
+          if-no-files-found: error
+
+  # 2) Build Windows Portable compacto (Calculadora-3DL-Windows.exe)
+  build-windows:
+    name: Build Windows Portable (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Gerar icones 3DL (.ico multi-resolucao + PWA)
+        run: npm run generate:icons
+
+      - name: Compilar Windows Portable com compression maximum
+        run: npm run build:desktop
+
+      - name: Enviar artefato Windows Portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: release/Calculadora-3DL-Windows.exe
+          if-no-files-found: error
+
+  # 3) Build Android Release assinado (Calculadora-3DL-Android.apk)
+  build-android:
+    name: Build Android Release (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Configurar Java 17 (Temurin + cache Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Configurar Android SDK (SDK 35 / 36)
+        uses: android-actions/setup-android@v3
+
+      - name: Aceitar licencas e instalar Android SDK 35/36
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Sincronizar bundle Web com Capacitor Android
+        run: npm run build:android
+
+      - name: Preparar keystore de Release (se configurada nos Secrets)
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release-3dl.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release-3dl.keystore" >> "$GITHUB_ENV"
+            echo "Usando keystore de release configurada nos Secrets."
+          else
+            echo "Usando assinatura automatica embutida para instalacao direta no Android."
+          fi
+
+      - name: Compilar APK Release assinado (Gradle)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Renomear APK final para Calculadora-3DL-Android.apk
+        run: |
+          mkdir -p release
+          APK_FILE=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "Erro: APK de release nao encontrado!"
+            exit 1
+          fi
+          cp "$APK_FILE" release/Calculadora-3DL-Android.apk
+          ls -lh release/Calculadora-3DL-Android.apk
+
+      - name: Enviar artefato Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release/Calculadora-3DL-Android.apk
+          if-no-files-found: error
+
+  # 4) Publicação unificada na GitHub Release com os 3 arquivos prontos
+  publish-release:
+    name: Publicar GitHub Release (3 Arquivos)
+    runs-on: ubuntu-latest
+    needs:
+      - build-ota
+      - build-windows
+      - build-android
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Baixar artefato OTA
+        uses: actions/download-artifact@v4
+        with:
+          name: ota-bundle
+          path: release-out
+
+      - name: Baixar artefato Windows Portable
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-portable
+          path: release-out/release
+
+      - name: Baixar artefato Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release-out/release
+
+      - name: Preparar metadados e notas da Release
         id: meta
         run: |
-          VERSION=$(node -e "console.log(require('./dist/version.json').version)")
-          BUILD_CODE=$(node -e "console.log(require('./dist/version.json').buildCode)")
-          SHA256=$(node -e "console.log(require('./dist/version.json').sha256)")
-          NOTES=$(node -e "console.log(require('./dist/version.json').notes || 'Atualização OTA da Calculadora 3DL.')")
+          VERSION=$(node -e "console.log(require('./release-out/dist/version.json').version)")
+          BUILD_CODE=$(node -e "console.log(require('./release-out/dist/version.json').buildCode)")
+          RAW_NOTES=$(node -e "console.log(require('./release-out/dist/version.json').notes || 'Nova versão oficial da Calculadora 3DL.')")
+
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${VERSION}"
+          fi
+
+          SHA_OTA=$(sha256sum release-out/release/calculadora-3dl-ota.zip | awk '{print $1}')
+          SHA_WIN=$(sha256sum release-out/release/Calculadora-3DL-Windows.exe | awk '{print $1}')
+          SHA_APK=$(sha256sum release-out/release/Calculadora-3DL-Android.apk | awk '{print $1}')
+
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "build_code=$BUILD_CODE" >> "$GITHUB_OUTPUT"
-          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           {
             echo "notes<<EOF"
-            echo "$NOTES"
+            echo "## 3DL — Calculadora e Precificação FDM ($TAG)"
             echo ""
-            echo "- **Build OTA:** \`$BUILD_CODE\`"
-            echo "- **SHA-256 (\`calculadora-3dl-ota.zip\`):** \`$SHA256\`"
+            echo "$RAW_NOTES"
+            echo ""
+            echo "### Downloads Prontos (Teste Gratuito + Desbloqueio Licença Vitalícia)"
+            echo "- **PC Windows (Portable, sem instalar):** \`Calculadora-3DL-Windows.exe\`"
+            echo "- **Celular Android (APK instalável):** \`Calculadora-3DL-Android.apk\`"
+            echo "- **Pacote de Atualização OTA:** \`calculadora-3dl-ota.zip\` (Build \`$BUILD_CODE\`)"
+            echo ""
+            echo "> Baixe gratuitamente para testar no modo **Free** e, para desbloquear todos os recursos com **Licença Vitalícia (pagamento único, sem mensalidade)**, solicite sua chave \`3DL-...\` no WhatsApp: https://wa.me/5519992723145"
+            echo ""
+            echo "### Checksums SHA-256"
+            echo "- \`Calculadora-3DL-Windows.exe\`: \`$SHA_WIN\`"
+            echo "- \`Calculadora-3DL-Android.apk\`: \`$SHA_APK\`"
+            echo "- \`calculadora-3dl-ota.zip\`: \`$SHA_OTA\`"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Criar ou atualizar Release mais recente com calculadora-3dl-ota.zip
+      - name: Criar ou atualizar Release publica com os 3 arquivos
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.meta.outputs.tag }}
           VERSION: ${{ steps.meta.outputs.version }}
           NOTES: ${{ steps.meta.outputs.notes }}
         run: |
+          FILES=(
+            "release-out/release/Calculadora-3DL-Windows.exe"
+            "release-out/release/Calculadora-3DL-Android.apk"
+            "release-out/release/calculadora-3dl-ota.zip"
+          )
+
+          for f in "${FILES[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "Erro: arquivo obrigatorio ausente: $f"
+              exit 1
+            fi
+          done
+
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG ja existe — atualizando calculadora-3dl-ota.zip..."
-            gh release upload "$TAG" release/calculadora-3dl-ota.zip --clobber
-            gh release edit "$TAG" --latest --notes "$NOTES"
+            echo "Release $TAG ja existe — atualizando os 3 arquivos..."
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+            gh release edit "$TAG" --title "Calculadora 3DL v$VERSION" --notes "$NOTES" --latest
           else
-            echo "Criando nova Release $TAG como latest..."
-            gh release create "$TAG" release/calculadora-3dl-ota.zip \
+            echo "Criando nova Release $TAG com os 3 arquivos..."
+            gh release create "$TAG" "${FILES[@]}" \
               --title "Calculadora 3DL v$VERSION" \
               --notes "$NOTES" \
               --latest
