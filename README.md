@@ -53,6 +53,8 @@ Acesse sempre a versão mais recente na página oficial de downloads:
 | **`Calculadora-3DL-Android.apk`** | Aplicativo instalável para **celular Android**. Baixe no aparelho e instale diretamente. |
 | **`calculadora-3dl-ota.zip`** | Pacote interno usado para atualização automática do app *(não precisa baixar manualmente)*. |
 
+> **Nota (Windows):** Na primeira abertura do `Calculadora-3DL-Windows.exe`, o Windows SmartScreen pode exibir o aviso *"O Windows protegeu o computador"* (*"Fornecedor desconhecido"*). Basta clicar em **Mais informações** e depois em **Executar assim mesmo**.
+
 ---
 
 ## Principais Recursos

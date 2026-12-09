@@ -54,6 +54,7 @@
   "build": {
     "appId": "br.com.trid.calculadora3dl",
     "productName": "Calculadora 3DL",
+    "copyright": "Copyright © 2026 3DL Soluções em Impressão 3D",
     "compression": "maximum",
     "electronLanguages": [
       "pt-BR",
@@ -72,6 +73,9 @@
     ],
     "win": {
       "signAndEditExecutable": false,
+      "publisherName": "3DL Soluções em Impressão 3D",
+      "legalTrademarks": "3DL Soluções em Impressão 3D",
+      "requestedExecutionLevel": "asInvoker",
       "target": [
         {
           "target": "portable",
