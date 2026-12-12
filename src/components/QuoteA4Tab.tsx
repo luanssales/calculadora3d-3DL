@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Building2,
   Copy,
+  ExternalLink,
   FileDown,
   FileText,
   ImagePlus,
@@ -14,6 +15,7 @@ import {
   RefreshCw,
   RotateCcw,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { usePlan } from '../context/PlanContext';
@@ -36,6 +38,30 @@ import { QuoteA4Sheet } from './QuoteA4Sheet';
 
 const A4_WIDTH_PX = 793.7;
 const A4_HEIGHT_PX = 1122.5;
+
+function base64ToPdfBlobUrl(base64: string): string {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const blob = new Blob([bytes], { type: 'application/pdf' });
+  return URL.createObjectURL(blob);
+}
+
+function buildQuotePdfFileName(quoteNumber: string, clientName: string): string {
+  const cleanNum = quoteNumber.trim().replace(/[^a-zA-Z0-9_-]+/g, '-');
+  const cleanClient = clientName
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 36);
+  const parts = ['Orcamento-3DL', cleanNum || null, cleanClient || null].filter(Boolean);
+  return `${parts.join('-')}.pdf`;
+}
 
 function parseNum(raw: string): number {
   if (raw.trim() === '') return 0;
@@ -93,9 +119,36 @@ export const QuoteA4Tab: React.FC = () => {
   const allowQuoteA4 = can('quoteA4WhiteLabel');
 
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [generatingPreview, setGeneratingPreview] = useState(false);
+  const [pdfPreview, setPdfPreview] = useState<{
+    url: string;
+    base64: string;
+    fileName: string;
+  } | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const previewWrapRef = useRef<HTMLDivElement>(null);
   const [previewScale, setPreviewScale] = useState(0.72);
+
+  const isElectronDesktop = Boolean(
+    typeof window !== 'undefined' &&
+      window.desktop3DL?.isElectron &&
+      typeof window.desktop3DL.generateA4Pdf === 'function'
+  );
+
+  useEffect(() => {
+    return () => {
+      if (pdfPreview?.url) {
+        URL.revokeObjectURL(pdfPreview.url);
+      }
+    };
+  }, [pdfPreview]);
+
+  const closePdfPreview = () => {
+    setPdfPreview((prev) => {
+      if (prev?.url) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+  };
 
   const { subtotal, discountAmount, finalTotal } = calculateQuoteA4Totals(state.quoteA4);
   const activeA4Theme = useMemo(() => resolveA4Theme(state.appTheme), [state.appTheme]);
@@ -147,13 +200,83 @@ export const QuoteA4Tab: React.FC = () => {
     updateCompany({ qrMode: mode, qrCaption: nextCaption });
   };
 
-  const handlePrintA4 = () => {
-    window.print();
+  const handlePrintA4 = async () => {
+    if (!isElectronDesktop || !window.desktop3DL?.generateA4Pdf) {
+      window.print();
+      return;
+    }
+
+    try {
+      setGeneratingPreview(true);
+      const res = await window.desktop3DL.generateA4Pdf();
+      if (!res.ok || !res.base64) {
+        showToast(res.error || 'Não foi possível gerar a pré-visualização A4.', 'error');
+        return;
+      }
+
+      const fileName = buildQuotePdfFileName(state.quoteA4.quoteNumber, state.quoteA4.clientName);
+      const url = base64ToPdfBlobUrl(res.base64);
+      setPdfPreview((prev) => {
+        if (prev?.url) URL.revokeObjectURL(prev.url);
+        return { url, base64: res.base64!, fileName };
+      });
+    } catch {
+      showToast('Erro ao gerar a pré-visualização do PDF A4.', 'error');
+    } finally {
+      setGeneratingPreview(false);
+    }
+  };
+
+  const handleSavePdfFromPreview = async () => {
+    if (!pdfPreview || !window.desktop3DL?.saveA4Pdf) return;
+    try {
+      setExportingPdf(true);
+      const res = await window.desktop3DL.saveA4Pdf(pdfPreview.base64, pdfPreview.fileName);
+      if (res.canceled) return;
+      if (!res.ok) {
+        showToast(res.error || 'Erro ao salvar o PDF A4.', 'error');
+        return;
+      }
+      showToast('PDF do Orçamento A4 salvo com sucesso!');
+    } catch {
+      showToast('Erro ao salvar o PDF A4.', 'error');
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
+  const handleOpenPdfExternal = async () => {
+    if (!pdfPreview || !window.desktop3DL?.openA4PdfExternal) return;
+    try {
+      const res = await window.desktop3DL.openA4PdfExternal(pdfPreview.base64, pdfPreview.fileName);
+      if (!res.ok) {
+        showToast(res.error || 'Não foi possível abrir o PDF no visualizador do sistema.', 'error');
+      }
+    } catch {
+      showToast('Erro ao abrir o PDF no visualizador do sistema.', 'error');
+    }
   };
 
   const handleSavePdf = async () => {
     try {
       setExportingPdf(true);
+      if (isElectronDesktop && window.desktop3DL?.generateA4Pdf && window.desktop3DL?.saveA4Pdf) {
+        const gen = await window.desktop3DL.generateA4Pdf();
+        if (!gen.ok || !gen.base64) {
+          showToast(gen.error || 'Erro ao gerar o PDF A4.', 'error');
+          return;
+        }
+        const fileName = buildQuotePdfFileName(state.quoteA4.quoteNumber, state.quoteA4.clientName);
+        const saved = await window.desktop3DL.saveA4Pdf(gen.base64, fileName);
+        if (saved.canceled) return;
+        if (!saved.ok) {
+          showToast(saved.error || 'Erro ao salvar o PDF A4.', 'error');
+          return;
+        }
+        showToast('PDF do Orçamento A4 salvo com sucesso!');
+        return;
+      }
+
       await exportQuoteA4PDF(state.quoteA4, state.company, state.appTheme);
       showToast('PDF do Orçamento A4 salvo com sucesso!');
     } catch {
@@ -891,10 +1014,15 @@ export const QuoteA4Tab: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePrintA4}
-                className="btn-primary-3dl w-full sm:col-span-2"
+                disabled={generatingPreview}
+                className="btn-primary-3dl w-full sm:col-span-2 disabled:opacity-60"
               >
                 <Printer className="w-4 h-4" />
-                Imprimir A4 (PC)
+                {generatingPreview
+                  ? 'Gerando pré-visualização A4...'
+                  : isElectronDesktop
+                    ? 'Visualizar / Imprimir A4 (PDF)'
+                    : 'Imprimir A4 (PC)'}
               </button>
 
               <button
@@ -957,6 +1085,68 @@ export const QuoteA4Tab: React.FC = () => {
               </div>
             </div>
           </section>
+        </div>
+      )}
+
+      {/* Modal de Pré-visualização Real do PDF A4 (Electron Desktop) */}
+      {pdfPreview && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-5"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pré-visualização do PDF A4"
+        >
+          <div className="w-full max-w-5xl h-[90vh] rounded-2xl bg-[var(--bg-card)] border border-[var(--border-strong)] shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-main)]">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-bold text-[var(--text-main)] truncate">
+                  Pré-visualização do Orçamento A4 (PDF)
+                </h3>
+                <p className="text-[11px] text-[var(--text-muted)] truncate">
+                  {pdfPreview.fileName} — use os controles do visualizador para imprimir ou salve o PDF
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSavePdfFromPreview}
+                  disabled={exportingPdf}
+                  className="btn-primary-3dl min-h-[38px] px-3 py-1.5 text-xs disabled:opacity-60"
+                >
+                  <FileDown className="w-4 h-4" />
+                  {exportingPdf ? 'Salvando...' : 'Salvar PDF'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenPdfExternal}
+                  className="btn-secondary-3dl min-h-[38px] px-3 py-1.5 text-xs"
+                  title="Abrir no visualizador de PDF padrão do Windows para imprimir"
+                >
+                  <ExternalLink className="w-4 h-4 text-[var(--color-accent)]" />
+                  Abrir no Leitor / Imprimir
+                </button>
+
+                <button
+                  type="button"
+                  onClick={closePdfPreview}
+                  className="btn-secondary-3dl min-h-[38px] px-2.5 py-1.5 text-xs"
+                  aria-label="Fechar pré-visualização"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 bg-zinc-900 overflow-hidden">
+              <iframe
+                src={pdfPreview.url}
+                title="Pré-visualização do Orçamento A4 em PDF"
+                className="w-full h-full border-0"
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>
