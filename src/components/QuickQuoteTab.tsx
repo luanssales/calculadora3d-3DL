@@ -116,6 +116,7 @@ export const QuickQuoteTab: React.FC = () => {
         {
           description: state.quickItem.description.trim() || 'Peça 3D Personalizada',
           material: result.effectiveFilament?.name ?? '',
+          color: (state.quickItem.color ?? '').trim(),
           quantity: result.piecesPerPlate,
           unitPrice: result.finalPrice,
         },

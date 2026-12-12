@@ -9,10 +9,12 @@ import {
   Plus,
   Sparkles,
 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 import { usePlan } from '../context/PlanContext';
 import type { Equipment, Filament, GlobalParams, QuoteItemInput } from '../types';
 import { formatBRL, formatBRLPrecise } from '../utils/format';
 import { getEquipmentDepreciationPerHour, getFilamentCostPerGram } from '../utils/pricing';
+import { ColorCombobox } from './ColorCombobox';
 import { FullLockBadge } from './PlanGate';
 
 interface ItemFormFieldsProps {
@@ -41,6 +43,7 @@ export const ItemFormFields: React.FC<ItemFormFieldsProps> = ({
   params,
   onOpenSettings,
 }) => {
+  const { state, saveColorMemory, removeSavedColor } = useApp();
   const { can, openUpgradeModal } = usePlan();
   const allowAdvanced = can('advancedPricingRules');
 
@@ -65,18 +68,35 @@ export const ItemFormFields: React.FC<ItemFormFieldsProps> = ({
 
   return (
     <div className="space-y-4">
-      <div>
-        <label className="label-3dl" htmlFor={`desc-${item.id}`}>
-          Descrição da Peça
-        </label>
-        <input
-          id={`desc-${item.id}`}
-          type="text"
-          value={item.description}
-          onChange={(e) => onChange({ description: e.target.value })}
-          placeholder="Ex: Suporte de Controle, Chaveiro Logo, Vaso..."
-          className="input-3dl"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+        <div className="sm:col-span-7">
+          <label className="label-3dl" htmlFor={`desc-${item.id}`}>
+            Descrição da Peça
+          </label>
+          <input
+            id={`desc-${item.id}`}
+            type="text"
+            value={item.description}
+            onChange={(e) => onChange({ description: e.target.value })}
+            placeholder="Ex: Suporte de Controle, Chaveiro Logo, Vaso..."
+            className="input-3dl"
+          />
+        </div>
+
+        <div className="sm:col-span-5">
+          <label className="label-3dl" htmlFor={`color-${item.id}`}>
+            Cor (Opcional)
+          </label>
+          <ColorCombobox
+            id={`color-${item.id}`}
+            value={item.color ?? ''}
+            onChange={(nextColor) => onChange({ color: nextColor })}
+            savedColors={state.savedColors}
+            onSaveColor={saveColorMemory}
+            onRemoveSavedColor={removeSavedColor}
+            placeholder="Ex: Preto, Branco..."
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

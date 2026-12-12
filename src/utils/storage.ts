@@ -5,6 +5,7 @@ import {
   DEFAULT_EQUIPMENTS,
   DEFAULT_FILAMENTS,
   DEFAULT_PARAMS,
+  DEFAULT_SAVED_COLORS,
   STATE_VERSION,
   STORAGE_KEY,
 } from '../data/defaults';
@@ -106,12 +107,30 @@ export function mergeWithDefaults(parsed: Partial<PersistedAppState>): Persisted
               id: String(it.id || `a4-${Math.random().toString(36).slice(2, 7)}`),
               description: typeof it.description === 'string' ? it.description : '',
               material: typeof it.material === 'string' ? it.material : '',
+              color: typeof it.color === 'string' ? it.color : '',
               quantity: Math.max(1, Math.floor(Number(it.quantity) || 1)),
               unitPrice: Math.max(0, Number(it.unitPrice) || 0),
             }))
           : [],
       }
     : defaultDraft;
+
+  const savedColors: string[] = Array.isArray(parsed.savedColors)
+    ? (() => {
+        const seen = new Set<string>();
+        const list: string[] = [];
+        for (const raw of parsed.savedColors) {
+          if (typeof raw !== 'string') continue;
+          const trimmed = raw.trim();
+          if (!trimmed) continue;
+          const key = trimmed.toLocaleLowerCase('pt-BR');
+          if (seen.has(key)) continue;
+          seen.add(key);
+          list.push(trimmed);
+        }
+        return list;
+      })()
+    : [...DEFAULT_SAVED_COLORS];
 
   return {
     version: STATE_VERSION,
@@ -120,13 +139,20 @@ export function mergeWithDefaults(parsed: Partial<PersistedAppState>): Persisted
     params,
     filaments,
     equipments,
+    savedColors,
     quickItem: {
       ...fallback.quickItem,
       ...(parsed.quickItem ?? {}),
+      color: typeof parsed.quickItem?.color === 'string' ? parsed.quickItem.color : '',
     },
     quickClientName:
       typeof parsed.quickClientName === 'string' ? parsed.quickClientName : '',
-    batchItems: Array.isArray(parsed.batchItems) ? parsed.batchItems : [],
+    batchItems: Array.isArray(parsed.batchItems)
+      ? parsed.batchItems.map((it) => ({
+          ...it,
+          color: typeof it.color === 'string' ? it.color : '',
+        }))
+      : [],
     batchTitle:
       typeof parsed.batchTitle === 'string' && parsed.batchTitle.trim()
         ? parsed.batchTitle

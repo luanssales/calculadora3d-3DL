@@ -72,7 +72,8 @@ export function buildQuoteA4WhatsAppMessage(draft: QuoteA4Draft, company: Compan
 
   draft.items.forEach((item, index) => {
     const name = item.description.trim() || `Item ${index + 1}`;
-    const mat = item.material.trim() ? ` (${item.material.trim()})` : '';
+    const spec = [item.material.trim(), (item.color ?? '').trim()].filter(Boolean).join(' • ');
+    const mat = spec ? ` (${spec})` : '';
     const lineTotal = item.quantity * item.unitPrice;
     lines.push(
       `${index + 1}. *${name}*${mat} — ${item.quantity}x ${formatBRL(item.unitPrice)} = *${formatBRL(lineTotal)}*`
@@ -153,6 +154,8 @@ export function buildWhatsAppMessage(payload: ClientQuotePayload): string {
   items.forEach(({ input, result }, index) => {
     const pieceName = input.description.trim() || `Peça ${index + 1}`;
     const material = result.effectiveFilament?.name ?? 'FDM';
+    const color = (input.color ?? '').trim();
+    const spec = [material, color].filter(Boolean).join(' • ');
     const qty = result.piecesPerPlate;
     const unitPrice = result.finalPrice;
     const subtotal = result.plateFinalPrice;
@@ -161,6 +164,9 @@ export function buildWhatsAppMessage(payload: ClientQuotePayload): string {
     if (items.length === 1) {
       lines.push(`*Peça:* ${pieceName}`);
       lines.push(`*Material:* ${material}`);
+      if (color) {
+        lines.push(`*Cor:* ${color}`);
+      }
       lines.push(`*Quantidade:* ${qty} ${qty === 1 ? 'unidade' : 'unidades'}`);
       if (qty > 1) {
         lines.push(`*Valor unitário:* ${formatBRL(unitPrice)}`);
@@ -168,7 +174,7 @@ export function buildWhatsAppMessage(payload: ClientQuotePayload): string {
       lines.push(`*Valor total:* *${formatBRL(subtotal)}*`);
     } else {
       lines.push(
-        `${index + 1}. *${pieceName}* (${material}) — ${qty}x ${formatBRL(unitPrice)} = *${formatBRL(subtotal)}*`
+        `${index + 1}. *${pieceName}* (${spec}) — ${qty}x ${formatBRL(unitPrice)} = *${formatBRL(subtotal)}*`
       );
     }
   });

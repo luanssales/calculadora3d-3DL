@@ -15,8 +15,8 @@ interface QuoteA4SheetProps {
 }
 
 /**
- * Folha A4 executiva (210mm x 297mm) com fundo branco puro (#FFFFFF) econômico em tinta,
- * tipografia grafite (#18181B), acentos dinâmicos do tema escolhido e QR Code offline no rodapé.
+ * Folha A4 executiva compacta (210mm x 297mm) com fundo branco puro (#FFFFFF) econômico em tinta,
+ * margens internas de ~12mm, tabela compacta para ~10+ itens em 1 folha e rodapé em colunas paralelas.
  */
 export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appTheme }) => {
   const { subtotal, discountAmount, finalTotal } = calculateQuoteA4Totals(draft);
@@ -60,20 +60,20 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
     >
       {/* 1. Barra superior fina em degradê do tema escolhido */}
       <div
-        className="w-full h-[3.5mm] shrink-0"
+        className="w-full h-[2.8mm] shrink-0"
         style={{
           background: `linear-gradient(90deg, ${theme.primary} 0%, ${theme.secondary} 100%)`,
         }}
       />
 
-      {/* 2. CABEÇALHO */}
+      {/* 2. CABEÇALHO COMPACTO (~12mm margem lateral) */}
       <header
-        className="px-[14mm] pt-[9mm] pb-[6mm] flex items-start justify-between gap-6 border-b"
+        className="px-[12mm] pt-[6mm] pb-[4.5mm] flex items-start justify-between gap-4 border-b"
         style={{ borderColor: theme.tintBorder }}
       >
-        <div className="flex items-center gap-4 min-w-0 flex-1">
+        <div className="flex items-center gap-3.5 min-w-0 flex-1">
           <div
-            className="w-[22mm] h-[22mm] rounded-xl p-1.5 flex items-center justify-center shrink-0 border"
+            className="w-[18mm] h-[18mm] rounded-lg p-1 flex items-center justify-center shrink-0 border"
             style={{
               backgroundColor: theme.zebraBg,
               borderColor: theme.tintBorder,
@@ -88,14 +88,14 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
 
           <div className="min-w-0 space-y-0.5">
             <h1
-              className="text-[18px] font-extrabold tracking-tight leading-tight"
+              className="text-[16px] font-extrabold tracking-tight leading-tight"
               style={{ color: theme.darkTitle }}
             >
               {company.name.trim() || 'Estúdio de Impressão 3D'}
             </h1>
 
             {(company.owner.trim() || company.document.trim()) && (
-              <p className="text-[11px] text-[#52525B]">
+              <p className="text-[10px] text-[#52525B] leading-tight">
                 {[
                   company.owner.trim() ? `Resp.: ${company.owner.trim()}` : '',
                   company.document.trim(),
@@ -106,7 +106,7 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
             )}
 
             {(company.whatsapp.trim() || company.instagram.trim()) && (
-              <p className="text-[11px] text-[#3F3F46] font-medium">
+              <p className="text-[10px] text-[#3F3F46] font-medium leading-tight">
                 {[
                   company.whatsapp.trim() ? `WhatsApp: ${company.whatsapp.trim()}` : '',
                   company.instagram.trim(),
@@ -117,32 +117,34 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
             )}
 
             {company.cityState.trim() && (
-              <p className="text-[10.5px] text-[#71717A]">{company.cityState.trim()}</p>
+              <p className="text-[9.5px] text-[#71717A] leading-tight">
+                {company.cityState.trim()}
+              </p>
             )}
           </div>
         </div>
 
         <div
-          className="shrink-0 min-w-[54mm] rounded-xl px-4 py-2.5 text-right border"
+          className="shrink-0 min-w-[48mm] rounded-lg px-3.5 py-2 text-right border"
           style={{
             backgroundColor: theme.tintBg,
             borderColor: theme.tintBorder,
           }}
         >
           <p
-            className="text-[11px] font-extrabold tracking-[0.16em]"
+            className="text-[10px] font-extrabold tracking-[0.16em]"
             style={{ color: theme.primary }}
           >
             ORÇAMENTO
           </p>
           <p
-            className="text-[14px] font-bold num-tabular mt-0.5"
+            className="text-[13px] font-bold num-tabular mt-0.5 leading-tight"
             style={{ color: theme.darkTitle }}
           >
             {draft.quoteNumber.trim() || '#ORC-001'}
           </p>
           <div
-            className="mt-1.5 pt-1.5 border-t space-y-0.5 text-[10.5px] text-[#52525B] num-tabular"
+            className="mt-1 pt-1 border-t space-y-0.5 text-[9.5px] text-[#52525B] num-tabular leading-tight"
             style={{ borderColor: theme.tintBorder }}
           >
             <p>
@@ -158,9 +160,9 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
         </div>
       </header>
 
-      {/* 3. FAIXA DO CLIENTE */}
+      {/* 3. FAIXA DO CLIENTE COMPACTA */}
       <section
-        className="mx-[14mm] mt-[6mm] rounded-xl px-4 py-3 grid grid-cols-12 gap-3 border"
+        className="mx-[12mm] mt-[4mm] rounded-lg px-3.5 py-2 grid grid-cols-12 gap-3 border"
         style={{
           backgroundColor: theme.zebraBg,
           borderColor: theme.tintBorder,
@@ -168,69 +170,77 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
       >
         <div className="col-span-5 min-w-0">
           <p
-            className="text-[9.5px] font-bold uppercase tracking-wider"
+            className="text-[8.5px] font-bold uppercase tracking-wider"
             style={{ color: theme.primary }}
           >
             Cliente
           </p>
-          <p className="text-[12.5px] font-bold text-[#18181B] mt-0.5 truncate">
+          <p className="text-[11.5px] font-bold text-[#18181B] mt-0.5 truncate leading-tight">
             {draft.clientName.trim() || 'Não informado'}
           </p>
         </div>
 
         <div className="col-span-4 min-w-0">
           <p
-            className="text-[9.5px] font-bold uppercase tracking-wider"
+            className="text-[8.5px] font-bold uppercase tracking-wider"
             style={{ color: theme.primary }}
           >
             WhatsApp / Contato
           </p>
-          <p className="text-[12px] font-medium text-[#27272A] mt-0.5 truncate num-tabular">
+          <p className="text-[11px] font-medium text-[#27272A] mt-0.5 truncate num-tabular leading-tight">
             {draft.clientWhatsapp.trim() || '—'}
           </p>
         </div>
 
         <div className="col-span-3 text-right min-w-0">
           <p
-            className="text-[9.5px] font-bold uppercase tracking-wider"
+            className="text-[8.5px] font-bold uppercase tracking-wider"
             style={{ color: theme.primary }}
           >
             Prazo de Entrega
           </p>
-          <p className="text-[12px] font-semibold text-[#18181B] mt-0.5 truncate">
+          <p className="text-[11px] font-semibold text-[#18181B] mt-0.5 truncate leading-tight">
             {draft.deliveryTime.trim() || 'A combinar'}
           </p>
         </div>
       </section>
 
-      {/* 4. TABELA DE ITENS */}
-      <section className="mx-[14mm] mt-[6mm]">
+      {/* 4. TABELA DE ITENS COMPACTA (com sublinha de material/cor abaixo do título) */}
+      <section className="mx-[12mm] mt-[4mm]">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr
-              className="text-white text-[10.5px] uppercase tracking-wider"
+              className="text-white text-[9.5px] uppercase tracking-wider"
               style={{ backgroundColor: theme.darkTitle }}
             >
-              <th className="py-2.5 px-3 font-semibold text-center w-[12mm] rounded-tl-lg">Item</th>
-              <th className="py-2.5 px-3 font-semibold">Descrição</th>
-              <th className="py-2.5 px-3 font-semibold text-center w-[16mm]">Qtd</th>
-              <th className="py-2.5 px-3 font-semibold text-right w-[30mm]">Valor Unit.</th>
-              <th className="py-2.5 px-3 font-semibold text-right w-[32mm] rounded-tr-lg">Total</th>
+              <th className="py-1.5 px-2.5 font-semibold text-center w-[11mm] rounded-tl-md">
+                Item
+              </th>
+              <th className="py-1.5 px-2.5 font-semibold">Descrição</th>
+              <th className="py-1.5 px-2.5 font-semibold text-center w-[14mm]">Qtd</th>
+              <th className="py-1.5 px-2.5 font-semibold text-right w-[27mm]">Valor Unit.</th>
+              <th className="py-1.5 px-2.5 font-semibold text-right w-[29mm] rounded-tr-md">
+                Total
+              </th>
             </tr>
           </thead>
           <tbody
-            className="text-[11.5px] border-x border-b"
+            className="text-[10.5px] border-x border-b"
             style={{ borderColor: theme.tintBorder }}
           >
             {draft.items.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-8 px-4 text-center text-[#71717A] italic">
+                <td colSpan={5} className="py-6 px-4 text-center text-[#71717A] italic">
                   Envie uma peça da calculadora ou adicione um item no formulário ao lado.
                 </td>
               </tr>
             ) : (
               draft.items.map((item, idx) => {
                 const lineTotal = item.quantity * item.unitPrice;
+                const specParts = [
+                  item.material.trim() ? `Material: ${item.material.trim()}` : '',
+                  (item.color ?? '').trim() ? `Cor: ${(item.color ?? '').trim()}` : '',
+                ].filter(Boolean);
                 return (
                   <tr
                     key={item.id}
@@ -239,26 +249,26 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
                       borderTop: idx > 0 ? `1px solid ${theme.tintBorder}` : undefined,
                     }}
                   >
-                    <td className="py-2.5 px-3 text-center text-[#71717A] font-semibold num-tabular">
+                    <td className="py-1.5 px-2.5 text-center text-[#71717A] font-semibold num-tabular align-top">
                       {String(idx + 1).padStart(2, '0')}
                     </td>
-                    <td className="py-2.5 px-3">
-                      <p className="font-semibold text-[#18181B] leading-snug">
+                    <td className="py-1.5 px-2.5 align-top">
+                      <p className="font-semibold text-[#18181B] leading-tight">
                         {item.description.trim() || `Item ${idx + 1}`}
                       </p>
-                      {item.material.trim() && (
-                        <p className="text-[10px] text-[#71717A] mt-0.5">
-                          Material / Cor: {item.material.trim()}
+                      {specParts.length > 0 && (
+                        <p className="text-[9px] text-[#71717A] leading-tight mt-0.5">
+                          {specParts.join('  •  ')}
                         </p>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-center font-semibold text-[#27272A] num-tabular">
+                    <td className="py-1.5 px-2.5 text-center font-semibold text-[#27272A] num-tabular align-top">
                       {item.quantity}
                     </td>
-                    <td className="py-2.5 px-3 text-right text-[#3F3F46] num-tabular">
+                    <td className="py-1.5 px-2.5 text-right text-[#3F3F46] num-tabular align-top">
                       {formatBRL(item.unitPrice)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-[#18181B] num-tabular">
+                    <td className="py-1.5 px-2.5 text-right font-bold text-[#18181B] num-tabular align-top">
                       {formatBRL(lineTotal)}
                     </td>
                   </tr>
@@ -269,10 +279,89 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
         </table>
       </section>
 
-      {/* 5. BLOCO DE TOTAIS */}
-      <section className="mx-[14mm] mt-[5mm] flex justify-end">
-        <div className="w-[78mm] space-y-1.5">
-          <div className="flex items-center justify-between text-[11.5px] px-1">
+      {/* 5. RODAPÉ EM COLUNAS PARALELAS: Condições/Pix/Obs + QR Code compacto + Totais */}
+      <section
+        className="mx-[12mm] mt-[4.5mm] pt-[4mm] border-t grid grid-cols-12 gap-3.5 items-start"
+        style={{ borderColor: theme.tintBorder }}
+      >
+        {/* Coluna Esquerda: Condições, Pix e Observações */}
+        <div className={showQrBlock ? 'col-span-5 space-y-2' : 'col-span-7 space-y-2'}>
+          {company.defaultPaymentTerms.trim() && (
+            <div>
+              <p
+                className="text-[9px] font-bold uppercase tracking-wider"
+                style={{ color: theme.darkTitle }}
+              >
+                Condições de Pagamento
+              </p>
+              <p className="text-[10px] text-[#3F3F46] mt-0.5 leading-snug">
+                {company.defaultPaymentTerms.trim()}
+              </p>
+            </div>
+          )}
+
+          {company.pixKey.trim() && (
+            <div
+              className="rounded-md px-2.5 py-1.5 border"
+              style={{
+                backgroundColor: theme.tintBg,
+                borderColor: theme.tintBorder,
+              }}
+            >
+              <p
+                className="text-[8.5px] font-bold uppercase tracking-wider"
+                style={{ color: theme.primary }}
+              >
+                Chave Pix
+              </p>
+              <p className="text-[10.5px] font-bold text-[#18181B] mt-0.5 break-all leading-tight">
+                {company.pixKey.trim()}
+              </p>
+            </div>
+          )}
+
+          {notesList.length > 0 && (
+            <div>
+              <p
+                className="text-[9px] font-bold uppercase tracking-wider"
+                style={{ color: theme.darkTitle }}
+              >
+                Observações
+              </p>
+              <div className="mt-0.5 space-y-0.5 text-[9.5px] text-[#52525B] leading-snug whitespace-pre-line">
+                {notesList.map((note, idx) => (
+                  <p key={idx}>{note}</p>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Coluna Central: QR Code compacto (quando habilitado) */}
+        {showQrBlock && qrDataUrl && (
+          <div className="col-span-3 flex justify-center">
+            <div
+              className="rounded-lg p-2 border text-center bg-white w-[28mm]"
+              style={{ borderColor: theme.tintBorder }}
+            >
+              <img
+                src={qrDataUrl}
+                alt={`QR Code — ${qrPayload.caption}`}
+                className="w-[22mm] h-[22mm] mx-auto block"
+              />
+              <p
+                className="text-[8.5px] font-bold mt-1 leading-tight"
+                style={{ color: theme.primary }}
+              >
+                {qrPayload.caption}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Coluna Direita: Bloco de Totais */}
+        <div className={showQrBlock ? 'col-span-4 space-y-1' : 'col-span-5 space-y-1'}>
+          <div className="flex items-center justify-between text-[10.5px] px-1">
             <span className="text-[#52525B]">Subtotal</span>
             <span className="font-semibold text-[#18181B] num-tabular">
               {formatBRL(subtotal)}
@@ -280,7 +369,7 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
           </div>
 
           {discountAmount > 0 && (
-            <div className="flex items-center justify-between text-[11.5px] px-1 text-amber-700">
+            <div className="flex items-center justify-between text-[10.5px] px-1 text-amber-700">
               <span>
                 {draft.discountType === 'percent'
                   ? `Desconto (${draft.discountValue}%)`
@@ -291,120 +380,40 @@ export const QuoteA4Sheet: React.FC<QuoteA4SheetProps> = ({ draft, company, appT
           )}
 
           <div
-            className="rounded-xl px-4 py-3 flex items-center justify-between text-white mt-1.5"
+            className="rounded-lg px-3 py-2.5 flex items-center justify-between text-white mt-1"
             style={{
               background: `linear-gradient(90deg, ${theme.primary} 0%, ${theme.secondary} 100%)`,
             }}
           >
-            <span className="text-[10.5px] font-bold uppercase tracking-wider text-white/90">
+            <span className="text-[9.5px] font-bold uppercase tracking-wider text-white/90">
               Total Final
             </span>
-            <span className="text-[18px] font-extrabold num-tabular leading-none">
+            <span className="text-[15px] font-extrabold num-tabular leading-none">
               {formatBRL(finalTotal)}
             </span>
           </div>
         </div>
       </section>
 
-      {/* 6. RODAPÉ PROFISSIONAL: Esquerda (Pagamento, Pix e Observações) + Direita (QR Code automático) */}
-      <section
-        className="mx-[14mm] mt-[6mm] pt-[5mm] border-t grid grid-cols-12 gap-5 items-start"
-        style={{ borderColor: theme.tintBorder }}
-      >
-        <div className={showQrBlock ? 'col-span-8 space-y-3' : 'col-span-12 space-y-3'}>
-          {company.defaultPaymentTerms.trim() && (
-            <div>
-              <p
-                className="text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: theme.darkTitle }}
-              >
-                Condições de Pagamento
-              </p>
-              <p className="text-[11.5px] text-[#3F3F46] mt-0.5 leading-relaxed">
-                {company.defaultPaymentTerms.trim()}
-              </p>
-            </div>
-          )}
-
-          {company.pixKey.trim() && (
-            <div
-              className="rounded-lg px-3.5 py-2.5 border"
-              style={{
-                backgroundColor: theme.tintBg,
-                borderColor: theme.tintBorder,
-              }}
-            >
-              <p
-                className="text-[9.5px] font-bold uppercase tracking-wider"
-                style={{ color: theme.primary }}
-              >
-                Chave Pix para Pagamento
-              </p>
-              <p className="text-[12px] font-bold text-[#18181B] mt-0.5 break-all">
-                {company.pixKey.trim()}
-              </p>
-            </div>
-          )}
-
-          {notesList.length > 0 && (
-            <div>
-              <p
-                className="text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: theme.darkTitle }}
-              >
-                Observações
-              </p>
-              <div className="mt-0.5 space-y-1 text-[11px] text-[#52525B] leading-relaxed whitespace-pre-line">
-                {notesList.map((note, idx) => (
-                  <p key={idx}>{note}</p>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* QR Code automático 100% offline */}
-        {showQrBlock && qrDataUrl && (
-          <div className="col-span-4 flex justify-end">
-            <div
-              className="rounded-xl p-2.5 border text-center bg-white w-[36mm]"
-              style={{ borderColor: theme.tintBorder }}
-            >
-              <img
-                src={qrDataUrl}
-                alt={`QR Code — ${qrPayload.caption}`}
-                className="w-[28mm] h-[28mm] mx-auto block"
-              />
-              <p
-                className="text-[9.5px] font-bold mt-1.5 leading-tight"
-                style={{ color: theme.primary }}
-              >
-                {qrPayload.caption}
-              </p>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Assinatura / Aprovação e Rodapé Institucional */}
-      <footer className="mt-auto px-[14mm] pt-[8mm] pb-[10mm]">
-        <div className="grid grid-cols-12 gap-6 items-end pb-[5mm]">
+      {/* 6. ASSINATURA / APROVAÇÃO E RODAPÉ INSTITUCIONAL COMPACTO */}
+      <footer className="mt-auto px-[12mm] pt-[5mm] pb-[7mm]">
+        <div className="grid grid-cols-12 gap-6 items-end pb-[3.5mm]">
           <div className="col-span-7">
-            <div className="border-b border-[#B8B0CC] h-8" />
-            <p className="text-[10px] text-[#52525B] mt-1.5">
+            <div className="border-b border-[#B8B0CC] h-6" />
+            <p className="text-[9px] text-[#52525B] mt-1">
               Assinatura / Aprovação do Cliente
             </p>
           </div>
           <div className="col-span-5">
-            <div className="border-b border-[#B8B0CC] h-8" />
-            <p className="text-[10px] text-[#52525B] mt-1.5">
+            <div className="border-b border-[#B8B0CC] h-6" />
+            <p className="text-[9px] text-[#52525B] mt-1">
               Data: ______ / ______ / __________
             </p>
           </div>
         </div>
 
         <div
-          className="pt-3 border-t text-center text-[10px] text-[#71717A]"
+          className="pt-2 border-t text-center text-[9px] text-[#71717A]"
           style={{ borderColor: theme.tintBorder }}
         >
           {footerParts.join('  •  ')}

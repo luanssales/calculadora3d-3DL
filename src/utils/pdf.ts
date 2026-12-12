@@ -72,7 +72,7 @@ export async function exportQuoteA4PDF(
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const marginX = 14;
+  const marginX = 12;
   const contentW = pageWidth - marginX * 2;
 
   const theme = resolveA4Theme(appTheme);
@@ -214,11 +214,14 @@ export async function exportQuoteA4PDF(
 
   cursorY += 23;
 
-  // Tabela de Itens (Item, Descrição, Qtd, Valor Unit., Total)
+  // Tabela de Itens compacta (Item, Descrição + sublinha Material/Cor, Qtd, Valor Unit., Total)
   const tableRows = draft.items.map((item, idx) => {
-    const descText = item.material.trim()
-      ? `${item.description.trim() || `Item ${idx + 1}`}\nMaterial: ${item.material.trim()}`
-      : item.description.trim() || `Item ${idx + 1}`;
+    const specParts = [
+      item.material.trim() ? `Material: ${item.material.trim()}` : '',
+      (item.color ?? '').trim() ? `Cor: ${(item.color ?? '').trim()}` : '',
+    ].filter(Boolean);
+    const title = item.description.trim() || `Item ${idx + 1}`;
+    const descText = specParts.length > 0 ? `${title}\n${specParts.join(' • ')}` : title;
     return [
       String(idx + 1).padStart(2, '0'),
       descText,
@@ -241,13 +244,13 @@ export async function exportQuoteA4PDF(
       fillColor: [dr, dg, db],
       textColor: [255, 255, 255],
       fontStyle: 'bold',
-      fontSize: 8.8,
-      cellPadding: 3.5,
+      fontSize: 8.2,
+      cellPadding: 2.2,
     },
     bodyStyles: {
       textColor: [24, 24, 27],
-      fontSize: 9,
-      cellPadding: 3.5,
+      fontSize: 8.2,
+      cellPadding: 2.0,
       valign: 'middle',
     },
     alternateRowStyles: {
@@ -270,120 +273,113 @@ export async function exportQuoteA4PDF(
     (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ??
     cursorY + 30;
 
-  // Bloco de Totais à direita
+  // Rodapé em colunas paralelas: Condições/Pix/Obs + QR Code compacto + Totais
   const { subtotal, discountAmount, finalTotal } = calculateQuoteA4Totals(draft);
-  let totalsY = afterTableY + 6;
-
-  if (totalsY > pageHeight - 85) {
+  let infoSectionY = afterTableY + 6;
+  if (infoSectionY > pageHeight - 62) {
     doc.addPage();
-    totalsY = 18;
-  }
-
-  const totBoxW = 78;
-  const totBoxX = pageWidth - marginX - totBoxW;
-
-  doc.setFontSize(9);
-  doc.setTextColor(82, 82, 91);
-  doc.setFont('helvetica', 'normal');
-  doc.text('Subtotal:', totBoxX + 2, totalsY + 4);
-  doc.setTextColor(24, 24, 27);
-  doc.text(formatBRL(subtotal), totBoxX + totBoxW - 2, totalsY + 4, { align: 'right' });
-
-  let totalBarY = totalsY + 7.5;
-  if (discountAmount > 0) {
-    doc.setTextColor(180, 83, 9);
-    const discLabel =
-      draft.discountType === 'percent' ? `Desconto (${draft.discountValue}%):` : 'Desconto:';
-    doc.text(discLabel, totBoxX + 2, totalsY + 10);
-    doc.text(`- ${formatBRL(discountAmount)}`, totBoxX + totBoxW - 2, totalsY + 10, {
-      align: 'right',
-    });
-    totalBarY = totalsY + 13.5;
-  }
-
-  doc.setFillColor(pr, pg, pb);
-  doc.roundedRect(totBoxX, totalBarY, totBoxW, 13, 2, 2, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.text('TOTAL FINAL', totBoxX + 4, totalBarY + 8);
-  doc.setFontSize(13);
-  doc.text(formatBRL(finalTotal), totBoxX + totBoxW - 4, totalBarY + 8.5, { align: 'right' });
-
-  // Seção Rodapé Profissional: Esquerda (Pagamento, Pix e Observações) + Direita (QR Code automático)
-  let infoSectionY = totalBarY + 19;
-  if (infoSectionY > pageHeight - 68) {
-    doc.addPage();
-    infoSectionY = 20;
+    infoSectionY = 18;
   }
 
   doc.setDrawColor(br, bg, bb);
   doc.setLineWidth(0.25);
-  doc.line(marginX, infoSectionY - 3, pageWidth - marginX, infoSectionY - 3);
+  doc.line(marginX, infoSectionY - 2.5, pageWidth - marginX, infoSectionY - 2.5);
 
   const qrDataUrl =
     qrPayload.enabled && qrPayload.value
       ? await generateA4QrDataUrl(qrPayload.value, theme.darkTitle)
       : null;
 
-  const qrCardW = qrDataUrl ? 36 : 0;
-  const leftBlockW = qrDataUrl ? contentW - qrCardW - 8 : contentW;
+  const totBoxW = 62;
+  const totBoxX = pageWidth - marginX - totBoxW;
+  const qrCardW = qrDataUrl ? 28 : 0;
+  const qrBoxX = qrDataUrl ? totBoxX - qrCardW - 5 : totBoxX;
+  const leftBlockW = qrDataUrl ? qrBoxX - marginX - 5 : totBoxX - marginX - 6;
   let leftY = infoSectionY + 2;
 
   if (company.defaultPaymentTerms.trim()) {
     doc.setTextColor(dr, dg, db);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.2);
+    doc.setFontSize(7.5);
     doc.text('CONDIÇÕES DE PAGAMENTO', marginX, leftY);
     doc.setTextColor(63, 63, 70);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
+    doc.setFontSize(7.8);
     const payLines = doc.splitTextToSize(company.defaultPaymentTerms.trim(), leftBlockW);
-    doc.text(payLines, marginX, leftY + 4.5);
-    leftY += 4.5 + payLines.length * 4 + 2.5;
+    doc.text(payLines, marginX, leftY + 3.8);
+    leftY += 3.8 + payLines.length * 3.4 + 2;
   }
 
   if (company.pixKey.trim()) {
     doc.setFillColor(tr, tg, tb);
     doc.setDrawColor(br, bg, bb);
-    doc.roundedRect(marginX, leftY, leftBlockW, 11.5, 2, 2, 'FD');
+    doc.roundedRect(marginX, leftY, leftBlockW, 10, 1.8, 1.8, 'FD');
     doc.setTextColor(pr, pg, pb);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
-    doc.text('CHAVE PIX', marginX + 3.5, leftY + 4.5);
+    doc.setFontSize(7);
+    doc.text('CHAVE PIX', marginX + 3, leftY + 3.8);
     doc.setTextColor(24, 24, 27);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.8);
-    doc.text(company.pixKey.trim(), marginX + 3.5, leftY + 9.2, { maxWidth: leftBlockW - 7 });
-    leftY += 15;
+    doc.setFontSize(8);
+    doc.text(company.pixKey.trim(), marginX + 3, leftY + 8, { maxWidth: leftBlockW - 6 });
+    leftY += 13;
   }
 
   const notesList = [company.defaultNotes.trim(), draft.extraNotes.trim()].filter(Boolean);
   if (notesList.length > 0) {
     doc.setTextColor(dr, dg, db);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.2);
-    doc.text('OBSERVAÇÕES', marginX, leftY + 1);
+    doc.setFontSize(7.5);
+    doc.text('OBSERVAÇÕES', marginX, leftY + 0.5);
     doc.setTextColor(82, 82, 91);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.3);
+    doc.setFontSize(7.5);
     const obsLines = doc.splitTextToSize(notesList.join('\n'), leftBlockW);
-    doc.text(obsLines, marginX, leftY + 5.5);
+    doc.text(obsLines, marginX, leftY + 4.3);
   }
 
-  // QR Code automático à direita
+  // QR Code compacto no centro
   if (qrDataUrl) {
-    const qrBoxX = pageWidth - marginX - qrCardW;
     const qrBoxY = infoSectionY;
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(br, bg, bb);
-    doc.roundedRect(qrBoxX, qrBoxY, qrCardW, 38, 2.5, 2.5, 'FD');
-    doc.addImage(qrDataUrl, 'PNG', qrBoxX + 4, qrBoxY + 2.5, 28, 28);
+    doc.roundedRect(qrBoxX, qrBoxY, qrCardW, 30, 2, 2, 'FD');
+    doc.addImage(qrDataUrl, 'PNG', qrBoxX + 3, qrBoxY + 2, 22, 22);
     doc.setTextColor(pr, pg, pb);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
-    doc.text(qrPayload.caption, qrBoxX + qrCardW / 2, qrBoxY + 35, { align: 'center' });
+    doc.setFontSize(6.8);
+    doc.text(qrPayload.caption, qrBoxX + qrCardW / 2, qrBoxY + 27.5, { align: 'center' });
   }
+
+  // Bloco de Totais à direita
+  const totalsY = infoSectionY;
+  doc.setFontSize(8.2);
+  doc.setTextColor(82, 82, 91);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Subtotal:', totBoxX + 1.5, totalsY + 3.5);
+  doc.setTextColor(24, 24, 27);
+  doc.text(formatBRL(subtotal), totBoxX + totBoxW - 1.5, totalsY + 3.5, { align: 'right' });
+
+  let totalBarY = totalsY + 6.5;
+  if (discountAmount > 0) {
+    doc.setTextColor(180, 83, 9);
+    const discLabel =
+      draft.discountType === 'percent' ? `Desconto (${draft.discountValue}%):` : 'Desconto:';
+    doc.text(discLabel, totBoxX + 1.5, totalsY + 8.5);
+    doc.text(`- ${formatBRL(discountAmount)}`, totBoxX + totBoxW - 1.5, totalsY + 8.5, {
+      align: 'right',
+    });
+    totalBarY = totalsY + 11.5;
+  }
+
+  doc.setFillColor(pr, pg, pb);
+  doc.roundedRect(totBoxX, totalBarY, totBoxW, 11.5, 2, 2, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.8);
+  doc.text('TOTAL FINAL', totBoxX + 3.5, totalBarY + 7);
+  doc.setFontSize(11.5);
+  doc.text(formatBRL(finalTotal), totBoxX + totBoxW - 3.5, totalBarY + 7.5, { align: 'right' });
 
   // Rodapé Profissional com Linha de Assinatura / Aprovação
   const sigY = pageHeight - 28;

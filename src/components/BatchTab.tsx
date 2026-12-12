@@ -165,6 +165,7 @@ export const BatchTab: React.FC = () => {
     const sanitized = state.batchItems.map((input, idx) => ({
       description: input.description.trim() || `Peça ${idx + 1}`,
       material: results[idx].effectiveFilament?.name ?? '',
+      color: (input.color ?? '').trim(),
       quantity: results[idx].piecesPerPlate,
       unitPrice: results[idx].finalPrice,
     }));

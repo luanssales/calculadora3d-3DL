@@ -71,6 +71,10 @@ interface AppContextValue {
   updateEquipment: (id: string, patch: Partial<Omit<Equipment, 'id'>>) => void;
   deleteEquipment: (id: string) => void;
 
+  // Cores salvas (memória persistente)
+  saveColorMemory: (rawColor: string) => void;
+  removeSavedColor: (colorToRemove: string) => void;
+
   // Orçamento Rápido
   updateQuickItem: (patch: Partial<QuoteItemInput>) => void;
   resetQuickItem: () => void;
@@ -544,6 +548,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [showToast]);
 
   // Orçamento A4 (sanitizado — nunca leva custos internos ou margem)
+  const saveColorMemory = useCallback((rawColor: string) => {
+    const trimmed = rawColor.trim();
+    if (!trimmed) return;
+    setState((prev) => {
+      const targetKey = trimmed.toLocaleLowerCase('pt-BR');
+      const exists = prev.savedColors.some((c) => c.toLocaleLowerCase('pt-BR') === targetKey);
+      if (exists) return prev;
+      return {
+        ...prev,
+        savedColors: [trimmed, ...prev.savedColors],
+      };
+    });
+  }, []);
+
+  const removeSavedColor = useCallback(
+    (colorToRemove: string) => {
+      const targetKey = colorToRemove.trim().toLocaleLowerCase('pt-BR');
+      if (!targetKey) return;
+      setState((prev) => ({
+        ...prev,
+        savedColors: prev.savedColors.filter((c) => c.toLocaleLowerCase('pt-BR') !== targetKey),
+      }));
+      showToast(`Cor "${colorToRemove.trim()}" removida da lista.`, 'info');
+    },
+    [showToast]
+  );
+
   const sendToQuoteA4 = useCallback(
     (items: Omit<QuoteA4Item, 'id'>[], clientName?: string) => {
       if (!can('quoteA4WhiteLabel')) {
@@ -559,21 +590,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         id: `a4-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
         description: it.description.trim() || `Peça ${idx + 1}`,
         material: it.material.trim(),
+        color: (it.color ?? '').trim(),
         quantity: Math.max(1, Math.floor(Number(it.quantity) || 1)),
         unitPrice: Math.max(0, Number(Number(it.unitPrice || 0).toFixed(2))),
       }));
 
-      setState((prev) => ({
-        ...prev,
-        quoteA4: {
-          ...prev.quoteA4,
-          issueDate: getTodayIsoDate(),
-          validity: prev.quoteA4.validity || prev.company.defaultValidity || '7 dias',
-          clientName:
-            clientName && clientName.trim() ? clientName.trim() : prev.quoteA4.clientName,
-          items: sanitizedItems,
-        },
-      }));
+      setState((prev) => {
+        const nextSavedColors = [...prev.savedColors];
+        for (const it of sanitizedItems) {
+          if (it.color) {
+            const key = it.color.toLocaleLowerCase('pt-BR');
+            if (!nextSavedColors.some((c) => c.toLocaleLowerCase('pt-BR') === key)) {
+              nextSavedColors.unshift(it.color);
+            }
+          }
+        }
+        return {
+          ...prev,
+          savedColors: nextSavedColors,
+          quoteA4: {
+            ...prev.quoteA4,
+            issueDate: getTodayIsoDate(),
+            validity: prev.quoteA4.validity || prev.company.defaultValidity || '7 dias',
+            clientName:
+              clientName && clientName.trim() ? clientName.trim() : prev.quoteA4.clientName,
+            items: sanitizedItems,
+          },
+        };
+      });
       setQuoteA4SubTab('sheet');
       setActiveTab('quote');
       showToast(
@@ -613,6 +657,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       id: `a4-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       description: item.description ?? '',
       material: item.material ?? '',
+      color: item.color ?? '',
       quantity: Math.max(1, Math.floor(Number(item.quantity) || 1)),
       unitPrice: Math.max(0, Number(item.unitPrice) || 0),
     };
@@ -871,6 +916,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addEquipment,
         updateEquipment,
         deleteEquipment,
+        saveColorMemory,
+        removeSavedColor,
         updateQuickItem,
         resetQuickItem,
         setQuickClientName,

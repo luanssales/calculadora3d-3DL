@@ -33,6 +33,7 @@ import {
   calculateQuoteA4Totals,
   copyTextToClipboard,
 } from '../utils/whatsapp';
+import { ColorCombobox } from './ColorCombobox';
 import { PlanGateCard } from './PlanGate';
 import { QuoteA4Sheet } from './QuoteA4Sheet';
 
@@ -112,6 +113,8 @@ export const QuoteA4Tab: React.FC = () => {
     updateQuoteA4Item,
     removeQuoteA4Item,
     clearQuoteA4Items,
+    saveColorMemory,
+    removeSavedColor,
     showToast,
   } = useApp();
 
@@ -915,19 +918,37 @@ export const QuoteA4Tab: React.FC = () => {
                       </div>
 
                       <div className="grid grid-cols-12 gap-2 items-center pl-7">
-                        <div className="col-span-5">
+                        <div className="col-span-6">
                           <input
                             type="text"
-                            aria-label={`Material ou cor do item ${idx + 1}`}
+                            aria-label={`Material do item ${idx + 1}`}
                             value={item.material}
                             onChange={(e) =>
                               updateQuoteA4Item(item.id, { material: e.target.value })
                             }
-                            placeholder="Material/Cor (opc.)"
+                            placeholder="Material (ex: PLA)"
                             className="input-3dl min-h-[36px] py-1 px-2.5 text-xs"
                           />
                         </div>
-                        <div className="col-span-3">
+                        <div className="col-span-6">
+                          <ColorCombobox
+                            id={`a4-item-color-${item.id}`}
+                            ariaLabel={`Cor do item ${idx + 1}`}
+                            value={item.color ?? ''}
+                            onChange={(nextColor) =>
+                              updateQuoteA4Item(item.id, { color: nextColor })
+                            }
+                            savedColors={state.savedColors}
+                            onSaveColor={saveColorMemory}
+                            onRemoveSavedColor={removeSavedColor}
+                            placeholder="Cor (opc.)"
+                            compact
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-12 gap-2 items-center pl-7">
+                        <div className="col-span-5">
                           <input
                             type="number"
                             inputMode="numeric"
@@ -944,7 +965,7 @@ export const QuoteA4Tab: React.FC = () => {
                             className="input-3dl min-h-[36px] py-1 px-2.5 text-xs text-center num-tabular"
                           />
                         </div>
-                        <div className="col-span-4">
+                        <div className="col-span-7">
                           <input
                             type="number"
                             inputMode="decimal"

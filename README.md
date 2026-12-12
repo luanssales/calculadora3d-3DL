@@ -59,9 +59,9 @@ Acesse sempre a versão mais recente na página oficial de downloads:
 
 ## Principais Recursos
 
-- **Precificação FDM Completa:** cálculo por peça unitária ou mesa cheia com horas e minutos separados, custo de material, energia, depreciação, perda/falha (com proteção automática acima de 7h), custos extras, margem de lucro em %, taxas de marketplace/maquininha, divisão do lucro (50% Reinvestimento / 50% Caixa de Reserva) e simulação de descontos reais de 15% e 30%.
+- **Precificação FDM Completa:** cálculo por peça unitária ou mesa cheia com horas e minutos separados, seleção de cor com memória salva (digitação livre, reutilização e exclusão), custo de material, energia, depreciação, perda/falha (com proteção automática acima de 7h), custos extras, margem de lucro em %, taxas de marketplace/maquininha, divisão do lucro (50% Reinvestimento / 50% Caixa de Reserva) e simulação de descontos reais de 15% e 30%.
 - **Orçamento em Lote / Produção:** monte pedidos com múltiplas peças e acompanhe no topo o resumo consolidado de faturamento, custo total, lucro líquido, tempo total e consumo de filamento.
-- **Orçamento A4 White-Label:** cadastre sua logo e dados do estúdio uma única vez para gerar propostas em folha A4 com prévia ao vivo, QR Code automático (WhatsApp, Instagram, Pix ou link), impressão direta, PDF limpo e resumo para WhatsApp sem expor custos internos.
+- **Orçamento A4 White-Label:** cadastre sua logo e dados do estúdio uma única vez para gerar propostas em folha A4 compacta (com múltiplos itens em 1 página, material/cor por item, rodapé organizado com condições, QR Code automático e totais), prévia ao vivo, impressão direta, PDF limpo e resumo para WhatsApp sem expor custos internos.
 - **Personalização & Temas:** 6 temas prontos e editor livre de cores para personalizar o aplicativo e a folha A4 com a identidade visual da sua marca.
 - **Histórico & Backup Offline:** histórico pesquisável de orçamentos e backup/restauração completa em arquivo JSON.
 

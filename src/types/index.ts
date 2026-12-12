@@ -75,6 +75,7 @@ export interface Equipment {
 export interface QuoteItemInput {
   id: string;
   description: string;
+  color?: string;
   filamentId: string;
   equipmentId: string;
   plateWeightG: number;
@@ -188,6 +189,7 @@ export interface QuoteA4Item {
   id: string;
   description: string;
   material: string;
+  color?: string;
   quantity: number;
   unitPrice: number;
 }
@@ -218,6 +220,7 @@ export interface PersistedAppState {
   params: GlobalParams;
   filaments: Filament[];
   equipments: Equipment[];
+  savedColors: string[];
   quickItem: QuoteItemInput;
   quickClientName: string;
   batchItems: QuoteItemInput[];

@@ -61,6 +61,21 @@ export const DEFAULT_FILAMENTS: Filament[] = [
   { id: 'fil-abs', name: 'ABS', spoolWeightG: 1000, spoolPrice: 65 },
 ];
 
+export const DEFAULT_SAVED_COLORS: string[] = [
+  'Preto',
+  'Branco',
+  'Cinza',
+  'Vermelho',
+  'Azul',
+  'Verde',
+  'Amarelo',
+  'Laranja',
+  'Roxo',
+  'Dourado',
+  'Prata',
+  'Transparente',
+];
+
 export const DEFAULT_EQUIPMENTS: Equipment[] = [
   {
     id: 'eq-bambu-a1',
@@ -122,6 +137,7 @@ export function createEmptyItem(
   return {
     id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     description: '',
+    color: '',
     filamentId,
     equipmentId,
     plateWeightG: 45,
@@ -145,6 +161,7 @@ export function createDefaultState(): PersistedAppState {
     params: { ...DEFAULT_PARAMS },
     filaments: DEFAULT_FILAMENTS.map((f) => ({ ...f })),
     equipments: DEFAULT_EQUIPMENTS.map((e) => ({ ...e })),
+    savedColors: [...DEFAULT_SAVED_COLORS],
     quickItem: createEmptyItem('fil-pla', 'eq-bambu-a1', {
       id: 'quick-default',
       description: 'Suporte Personalizado',
