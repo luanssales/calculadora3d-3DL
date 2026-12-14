@@ -120,6 +120,7 @@ export const QuickQuoteTab: React.FC = () => {
           quantity: result.piecesPerPlate,
           unitPrice: result.finalPrice,
           autoUnitPrice: result.autoFinalPrice,
+          unitCost: result.totalUnitCost,
           isManualPrice: result.isManualPrice,
         },
       ],
@@ -204,7 +205,7 @@ export const QuickQuoteTab: React.FC = () => {
                 </p>
                 <p className="text-xs text-[var(--text-muted)] mt-1.5">
                   {isMultiPiece
-                    ? `Unitário (${result.piecesPerPlate} peças na mesa)`
+                    ? `Valor por peça${result.isManualPrice ? ' (manual)' : ''} • Custo/un.: ${formatBRL(result.totalUnitCost)}`
                     : 'Valor unitário final'}
                 </p>
                 {result.isManualPrice && (
@@ -227,7 +228,7 @@ export const QuickQuoteTab: React.FC = () => {
                       onClick={() => updateQuickItem({ manualUnitPrice: null })}
                       className="text-[var(--color-accent-soft)] hover:text-white underline cursor-pointer"
                     >
-                      Usar auto
+                      Voltar ao automático
                     </button>
                   </div>
                 )}
@@ -244,6 +245,19 @@ export const QuickQuoteTab: React.FC = () => {
                 </div>
               )}
             </div>
+
+            {result.netProfit < -0.0001 && (
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/70 border border-red-500/60 text-red-100 text-xs">
+                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="font-semibold">Valor unitário abaixo do custo unitário!</p>
+                  <p className="text-red-200/90 mt-0.5 num-tabular">
+                    Unitário: <strong>{formatBRL(result.finalPrice)}</strong> vs. Custo por peça:{' '}
+                    <strong>{formatBRL(result.totalUnitCost)}</strong>.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {result.isBelowMinOrderPlate && (
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs">

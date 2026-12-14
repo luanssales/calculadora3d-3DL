@@ -169,6 +169,7 @@ export const BatchTab: React.FC = () => {
       quantity: results[idx].piecesPerPlate,
       unitPrice: results[idx].finalPrice,
       autoUnitPrice: results[idx].autoFinalPrice,
+      unitCost: results[idx].totalUnitCost,
       isManualPrice: results[idx].isManualPrice,
     }));
     sendToQuoteA4(sanitized, state.batchClientName);
@@ -757,19 +758,48 @@ export const BatchTab: React.FC = () => {
             </div>
 
             <div className="px-5 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-4 text-xs num-tabular">
-                <div>
-                  <span className="text-[var(--text-muted)] block">Total do Item</span>
-                  <span className="text-lg font-extrabold text-[var(--text-main)]">
-                    {formatBRL(draftPreview.plateFinalPrice)}
-                  </span>
+              <div className="space-y-1.5 text-xs num-tabular">
+                <div className="flex items-center gap-4">
+                  <div>
+                    <span className="text-[var(--text-muted)] block">Total do Item</span>
+                    <span className="text-lg font-extrabold text-[var(--text-main)]">
+                      {formatBRL(draftPreview.plateFinalPrice)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--text-muted)] block">Lucro Líq.</span>
+                    <span
+                      className={`text-sm font-bold ${
+                        draftPreview.plateNetProfit < 0 ? 'text-red-300' : 'text-emerald-300'
+                      }`}
+                    >
+                      {formatBRL(draftPreview.plateNetProfit)}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[var(--text-muted)] block">Lucro Líq.</span>
-                  <span className="text-sm font-bold text-emerald-300">
-                    {formatBRL(draftPreview.plateNetProfit)}
-                  </span>
-                </div>
+                {draftPreview.piecesPerPlate > 1 && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[var(--text-muted)]">
+                    <span>
+                      Valor por peça{draftPreview.isManualPrice ? ' (manual)' : ''}:{' '}
+                      <strong className="text-[var(--text-main)]">
+                        {formatBRL(draftPreview.finalPrice)}
+                      </strong>
+                    </span>
+                    <span>•</span>
+                    <span>
+                      Custo por peça:{' '}
+                      <strong className="text-[var(--text-main)]">
+                        {formatBRL(draftPreview.totalUnitCost)}
+                      </strong>
+                    </span>
+                  </div>
+                )}
+                {draftPreview.netProfit < -0.0001 && (
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-red-200 bg-red-600/25 border border-red-500/40 px-2 py-0.5 rounded-lg">
+                    <AlertTriangle className="w-3.5 h-3.5 text-red-300 shrink-0" />
+                    <span>Valor unitário abaixo do custo por peça!</span>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-2">

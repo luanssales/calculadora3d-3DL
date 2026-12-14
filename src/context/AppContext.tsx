@@ -597,6 +597,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           typeof it.autoUnitPrice === 'number' && Number.isFinite(it.autoUnitPrice)
             ? Math.max(0, Number(it.autoUnitPrice.toFixed(2)))
             : null,
+        unitCost:
+          typeof it.unitCost === 'number' && Number.isFinite(it.unitCost)
+            ? Math.max(0, Number(it.unitCost.toFixed(2)))
+            : null,
         isManualPrice: Boolean(it.isManualPrice),
       }));
 

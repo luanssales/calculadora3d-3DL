@@ -197,6 +197,7 @@ export interface QuoteA4Item {
   quantity: number;
   unitPrice: number;
   autoUnitPrice?: number | null;
+  unitCost?: number | null;
   isManualPrice?: boolean;
 }
 

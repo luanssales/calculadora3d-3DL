@@ -1009,17 +1009,38 @@ export const QuoteA4Tab: React.FC = () => {
                               title={`Voltar ao preço automático (${formatBRL(item.autoUnitPrice)})`}
                             >
                               <RotateCcw className="w-3 h-3" />
-                              Auto ({formatBRL(item.autoUnitPrice)})
+                              Voltar ao automático ({formatBRL(item.autoUnitPrice)})
                             </button>
                           )}
                         </div>
-                        <div>
-                          Subtotal:{' '}
-                          <strong className="ml-1 text-[var(--text-main)]">
-                            {formatBRL(item.quantity * item.unitPrice)}
-                          </strong>
+                        <div className="text-right">
+                          {item.quantity > 1 && (
+                            <span className="text-[var(--text-muted)] mr-2">
+                              Unit.:{' '}
+                              <strong className="text-[var(--text-main)]">
+                                {formatBRL(item.unitPrice)}
+                              </strong>
+                            </span>
+                          )}
+                          <span>
+                            {item.quantity > 1 ? `Total (${item.quantity}x):` : 'Subtotal:'}{' '}
+                            <strong className="ml-0.5 text-[var(--text-main)]">
+                              {formatBRL(item.quantity * item.unitPrice)}
+                            </strong>
+                          </span>
                         </div>
                       </div>
+                      {typeof item.unitCost === 'number' &&
+                        item.unitCost > 0 &&
+                        item.unitPrice < item.unitCost - 0.0001 && (
+                          <div className="ml-7 inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-red-200 bg-red-950/70 border border-red-500/50 px-2 py-0.5 rounded-lg num-tabular">
+                            <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                            <span>
+                              Unitário ({formatBRL(item.unitPrice)}) abaixo do custo unitário (
+                              {formatBRL(item.unitCost)})
+                            </span>
+                          </div>
+                        )}
                     </div>
                   ))}
                 </div>
