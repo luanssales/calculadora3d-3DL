@@ -7,6 +7,7 @@ import {
   Minus,
   Package,
   Plus,
+  RotateCcw,
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -345,6 +346,62 @@ export const ItemFormFields: React.FC<ItemFormFieldsProps> = ({
           <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-accent)]">
             %
           </span>
+        </div>
+      </div>
+
+      {/* Preço Final / Manual (Opcional) */}
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label
+            className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] inline-flex items-center gap-1.5"
+            htmlFor={`manual-price-${item.id}`}
+          >
+            <span>Preço Final / Manual (R$)</span>
+            {typeof item.manualUnitPrice === 'number' && item.manualUnitPrice > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                Manual
+              </span>
+            )}
+          </label>
+          {typeof item.manualUnitPrice === 'number' && item.manualUnitPrice > 0 && (
+            <button
+              type="button"
+              onClick={() => onChange({ manualUnitPrice: null })}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-accent-soft)] hover:text-white cursor-pointer"
+              title="Limpar preço manual e voltar ao cálculo automático"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Voltar ao automático
+            </button>
+          )}
+        </div>
+        <div className="relative">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--text-dim)]">
+            R$
+          </span>
+          <input
+            id={`manual-price-${item.id}`}
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.5"
+            value={
+              typeof item.manualUnitPrice === 'number' && item.manualUnitPrice > 0
+                ? item.manualUnitPrice
+                : ''
+            }
+            onChange={(e) => {
+              const raw = e.target.value.trim();
+              if (!raw) {
+                onChange({ manualUnitPrice: null });
+                return;
+              }
+              const parsed = parseNumericInput(raw);
+              onChange({ manualUnitPrice: parsed > 0 ? parsed : null });
+            }}
+            placeholder="Automático (opcional — recalcula lucro e margem)"
+            className="input-3dl pl-10 font-semibold num-tabular"
+          />
         </div>
       </div>
 

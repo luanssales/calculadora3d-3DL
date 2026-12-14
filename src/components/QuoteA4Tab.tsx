@@ -973,20 +973,52 @@ export const QuoteA4Tab: React.FC = () => {
                             step="0.5"
                             aria-label={`Valor unitário do item ${idx + 1}`}
                             value={item.unitPrice || ''}
-                            onChange={(e) =>
-                              updateQuoteA4Item(item.id, { unitPrice: parseNum(e.target.value) })
-                            }
+                            onChange={(e) => {
+                              const nextPrice = parseNum(e.target.value);
+                              const hasAutoRef = typeof item.autoUnitPrice === 'number';
+                              updateQuoteA4Item(item.id, {
+                                unitPrice: nextPrice,
+                                isManualPrice: hasAutoRef
+                                  ? Math.abs(nextPrice - item.autoUnitPrice!) > 0.009
+                                  : item.isManualPrice,
+                              });
+                            }}
                             placeholder="R$ Unit."
                             className="input-3dl min-h-[36px] py-1 px-2.5 text-xs text-right num-tabular"
                           />
                         </div>
                       </div>
 
-                      <div className="flex justify-end text-[11px] text-[var(--color-accent-soft)] num-tabular">
-                        Subtotal:{' '}
-                        <strong className="ml-1 text-[var(--text-main)]">
-                          {formatBRL(item.quantity * item.unitPrice)}
-                        </strong>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pl-7 text-[11px] text-[var(--color-accent-soft)] num-tabular">
+                        <div className="flex items-center gap-1.5">
+                          {item.isManualPrice && (
+                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                              Manual
+                            </span>
+                          )}
+                          {item.isManualPrice && typeof item.autoUnitPrice === 'number' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateQuoteA4Item(item.id, {
+                                  unitPrice: item.autoUnitPrice!,
+                                  isManualPrice: false,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)] hover:text-white underline cursor-pointer"
+                              title={`Voltar ao preço automático (${formatBRL(item.autoUnitPrice)})`}
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              Auto ({formatBRL(item.autoUnitPrice)})
+                            </button>
+                          )}
+                        </div>
+                        <div>
+                          Subtotal:{' '}
+                          <strong className="ml-1 text-[var(--text-main)]">
+                            {formatBRL(item.quantity * item.unitPrice)}
+                          </strong>
+                        </div>
                       </div>
                     </div>
                   ))}

@@ -87,6 +87,7 @@ export interface QuoteItemInput {
   laborCost: number;
   accessoriesCost: number;
   marketplaceFeePercent: number;
+  manualUnitPrice?: number | null;
 }
 
 export interface ItemPricingResult {
@@ -115,6 +116,9 @@ export interface ItemPricingResult {
   basePrice: number;
   marketplaceFeePercent: number;
   marketplaceFeeAmount: number;
+  autoFinalPrice: number;
+  isManualPrice: boolean;
+  effectiveProfitMarginPercent: number;
   finalPrice: number;
   netProfit: number;
   reinvestmentFund: number;
@@ -192,6 +196,8 @@ export interface QuoteA4Item {
   color?: string;
   quantity: number;
   unitPrice: number;
+  autoUnitPrice?: number | null;
+  isManualPrice?: boolean;
 }
 
 export type QuoteA4DiscountType = 'fixed' | 'percent';

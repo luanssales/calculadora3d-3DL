@@ -110,6 +110,11 @@ export function mergeWithDefaults(parsed: Partial<PersistedAppState>): Persisted
               color: typeof it.color === 'string' ? it.color : '',
               quantity: Math.max(1, Math.floor(Number(it.quantity) || 1)),
               unitPrice: Math.max(0, Number(it.unitPrice) || 0),
+              autoUnitPrice:
+                typeof it.autoUnitPrice === 'number' && Number.isFinite(it.autoUnitPrice)
+                  ? Math.max(0, it.autoUnitPrice)
+                  : null,
+              isManualPrice: Boolean(it.isManualPrice),
             }))
           : [],
       }
@@ -144,6 +149,12 @@ export function mergeWithDefaults(parsed: Partial<PersistedAppState>): Persisted
       ...fallback.quickItem,
       ...(parsed.quickItem ?? {}),
       color: typeof parsed.quickItem?.color === 'string' ? parsed.quickItem.color : '',
+      manualUnitPrice:
+        typeof parsed.quickItem?.manualUnitPrice === 'number' &&
+        Number.isFinite(parsed.quickItem.manualUnitPrice) &&
+        parsed.quickItem.manualUnitPrice > 0
+          ? parsed.quickItem.manualUnitPrice
+          : null,
     },
     quickClientName:
       typeof parsed.quickClientName === 'string' ? parsed.quickClientName : '',
@@ -151,6 +162,12 @@ export function mergeWithDefaults(parsed: Partial<PersistedAppState>): Persisted
       ? parsed.batchItems.map((it) => ({
           ...it,
           color: typeof it.color === 'string' ? it.color : '',
+          manualUnitPrice:
+            typeof it.manualUnitPrice === 'number' &&
+            Number.isFinite(it.manualUnitPrice) &&
+            it.manualUnitPrice > 0
+              ? it.manualUnitPrice
+              : null,
         }))
       : [],
     batchTitle:

@@ -593,6 +593,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         color: (it.color ?? '').trim(),
         quantity: Math.max(1, Math.floor(Number(it.quantity) || 1)),
         unitPrice: Math.max(0, Number(Number(it.unitPrice || 0).toFixed(2))),
+        autoUnitPrice:
+          typeof it.autoUnitPrice === 'number' && Number.isFinite(it.autoUnitPrice)
+            ? Math.max(0, Number(it.autoUnitPrice.toFixed(2)))
+            : null,
+        isManualPrice: Boolean(it.isManualPrice),
       }));
 
       setState((prev) => {

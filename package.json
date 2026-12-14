@@ -52,7 +52,7 @@
     "vitest": "^2.1.8"
   },
   "build": {
-    "appId": "br.com.trid.calculadora3dl",
+    "appId": "com.3dl.calculadora",
     "productName": "Calculadora 3DL",
     "copyright": "Copyright © 2026 3DL Soluções em Impressão 3D",
     "compression": "maximum",

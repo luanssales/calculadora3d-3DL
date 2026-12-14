@@ -3,6 +3,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const APP_USER_MODEL_ID = 'com.3dl.calculadora';
+const APP_TITLE = 'Calculadora 3DL';
+
+app.setName(APP_TITLE);
+if (process.platform === 'win32') {
+  app.setAppUserModelId(APP_USER_MODEL_ID);
+}
+
 function sanitizePdfFileName(rawName) {
   const cleaned = String(rawName || 'Orcamento-3DL.pdf')
     .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-')
@@ -99,7 +107,7 @@ function createWindow() {
     minWidth: 380,
     minHeight: 640,
     backgroundColor: '#181030',
-    title: '3DL — Calculadora de Precificação FDM',
+    title: APP_TITLE,
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {

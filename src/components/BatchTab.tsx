@@ -168,6 +168,8 @@ export const BatchTab: React.FC = () => {
       color: (input.color ?? '').trim(),
       quantity: results[idx].piecesPerPlate,
       unitPrice: results[idx].finalPrice,
+      autoUnitPrice: results[idx].autoFinalPrice,
+      isManualPrice: results[idx].isManualPrice,
     }));
     sendToQuoteA4(sanitized, state.batchClientName);
   };
@@ -427,11 +429,24 @@ export const BatchTab: React.FC = () => {
                 <article key={item.id} className="card-3dl p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="font-bold text-[var(--text-main)] truncate">
-                        {item.description || `Peça ${index + 1}`}
-                      </h3>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <h3 className="font-bold text-[var(--text-main)] truncate">
+                          {item.description || `Peça ${index + 1}`}
+                        </h3>
+                        {r.isManualPrice && (
+                          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/40 shrink-0">
+                            Manual
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                        {r.effectiveFilament?.name ?? '—'} • {r.effectiveEquipment?.name ?? '—'}
+                        {[
+                          r.effectiveFilament?.name ?? '—',
+                          (item.color ?? '').trim() || null,
+                          r.effectiveEquipment?.name ?? '—',
+                        ]
+                          .filter(Boolean)
+                          .join(' • ')}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
@@ -458,8 +473,14 @@ export const BatchTab: React.FC = () => {
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-[var(--text-dim)] block text-[11px]">Lucro</span>
-                      <span className="font-semibold text-emerald-300">
+                      <span className="text-[var(--text-dim)] block text-[11px]">
+                        Lucro ({r.effectiveProfitMarginPercent.toFixed(0)}%)
+                      </span>
+                      <span
+                        className={`font-semibold ${
+                          r.plateNetProfit < 0 ? 'text-red-300' : 'text-emerald-300'
+                        }`}
+                      >
                         {formatBRL(r.plateNetProfit)}
                       </span>
                     </div>

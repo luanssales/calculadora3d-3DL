@@ -119,11 +119,18 @@ export function calculateItemPricing(
   const marketplaceFeePercent = Math.min(rawFee, 99.9);
   const feeRatio = marketplaceFeePercent / 100;
 
-  const finalPrice = feeRatio > 0 ? basePrice / (1 - feeRatio) : basePrice;
+  const autoFinalPrice = feeRatio > 0 ? basePrice / (1 - feeRatio) : basePrice;
+  const isManualPrice =
+    typeof item.manualUnitPrice === 'number' &&
+    Number.isFinite(item.manualUnitPrice) &&
+    item.manualUnitPrice > 0;
+  const finalPrice = isManualPrice ? item.manualUnitPrice! : autoFinalPrice;
   const marketplaceFeeAmount = finalPrice * feeRatio;
 
   // Lucro líquido e divisão 50/50
   const netProfit = finalPrice * (1 - feeRatio) - totalUnitCost;
+  const effectiveProfitMarginPercent =
+    totalUnitCost > 0 ? (netProfit / totalUnitCost) * 100 : profitMarginPct;
   const reinvestmentFund = netProfit * 0.5;
   const reserveCash = netProfit * 0.5;
 
@@ -174,6 +181,9 @@ export function calculateItemPricing(
     basePrice,
     marketplaceFeePercent,
     marketplaceFeeAmount,
+    autoFinalPrice,
+    isManualPrice,
+    effectiveProfitMarginPercent,
     finalPrice,
     netProfit,
     reinvestmentFund,

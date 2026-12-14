@@ -119,6 +119,8 @@ export const QuickQuoteTab: React.FC = () => {
           color: (state.quickItem.color ?? '').trim(),
           quantity: result.piecesPerPlate,
           unitPrice: result.finalPrice,
+          autoUnitPrice: result.autoFinalPrice,
+          isManualPrice: result.isManualPrice,
         },
       ],
       state.quickClientName
@@ -182,8 +184,13 @@ export const QuickQuoteTab: React.FC = () => {
           {/* Cabeçalho de Preço */}
           <div className="relative space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-soft)]">
-                Preço de Venda Final
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-soft)]">
+                <span>Preço de Venda Final</span>
+                {result.isManualPrice && (
+                  <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                    Manual
+                  </span>
+                )}
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--color-accent-soft)] num-tabular">
                 {formatHours(result.timePerPieceH)} • {formatWeight(result.weightPerPieceG)}/un.
@@ -200,6 +207,30 @@ export const QuickQuoteTab: React.FC = () => {
                     ? `Unitário (${result.piecesPerPlate} peças na mesa)`
                     : 'Valor unitário final'}
                 </p>
+                {result.isManualPrice && (
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[11px] num-tabular">
+                    <span className="text-[var(--text-muted)]">
+                      Auto: <strong className="text-[var(--text-main)]">{formatBRL(result.autoFinalPrice)}</strong>
+                    </span>
+                    <span className="text-[var(--text-dim)]">•</span>
+                    <span
+                      className={
+                        result.netProfit < 0
+                          ? 'text-red-300 font-semibold'
+                          : 'text-emerald-300 font-semibold'
+                      }
+                    >
+                      Margem real: {result.effectiveProfitMarginPercent.toFixed(1)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuickItem({ manualUnitPrice: null })}
+                      className="text-[var(--color-accent-soft)] hover:text-white underline cursor-pointer"
+                    >
+                      Usar auto
+                    </button>
+                  </div>
+                )}
               </div>
 
               {isMultiPiece && (

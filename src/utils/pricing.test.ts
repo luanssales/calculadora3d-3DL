@@ -289,4 +289,45 @@ describe('Motor de Precificação 3DL', () => {
     expect(qrOff.enabled).toBe(false);
     expect(qrOff.value).toBe('');
   });
+
+  it('suporta preço de venda manual preservando custo base e recalculando lucro, margem e lote', () => {
+    const item: QuoteItemInput = {
+      id: 't-manual',
+      description: 'Peça Manual',
+      color: 'Preto',
+      filamentId: 'fil-pla',
+      equipmentId: 'eq-bambu-a1',
+      plateWeightG: 50,
+      printHours: 1,
+      printMinutes: 0,
+      piecesPerPlate: 2,
+      profitMarginPercent: 100,
+      packagingCost: 0,
+      laborCost: 0,
+      accessoriesCost: 0,
+      marketplaceFeePercent: 0,
+      manualUnitPrice: 10,
+    };
+
+    const res = calculateItemPricing(item, DEFAULT_FILAMENTS, DEFAULT_EQUIPMENTS, DEFAULT_PARAMS);
+
+    expect(res.isManualPrice).toBe(true);
+    expect(res.finalPrice).toBeCloseTo(10, 5);
+    expect(res.autoFinalPrice).toBeCloseTo(res.totalUnitCost * 2, 5);
+    expect(res.netProfit).toBeCloseTo(10 - res.totalUnitCost, 5);
+    expect(res.effectiveProfitMarginPercent).toBeCloseTo(
+      ((10 - res.totalUnitCost) / res.totalUnitCost) * 100,
+      5
+    );
+    expect(res.plateFinalPrice).toBeCloseTo(20, 5);
+
+    const { summary } = calculateBatchSummary(
+      [item],
+      DEFAULT_FILAMENTS,
+      DEFAULT_EQUIPMENTS,
+      DEFAULT_PARAMS
+    );
+    expect(summary.totalRevenue).toBeCloseTo(20, 5);
+    expect(summary.totalNetProfit).toBeCloseTo(res.plateNetProfit, 5);
+  });
 });
